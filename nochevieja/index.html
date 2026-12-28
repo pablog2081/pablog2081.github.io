@@ -33,6 +33,18 @@
   .ok { color: #8ee6a6; } .bad { color: #ffb3b3; }
   input[type=text], input[type=time], input[type=password] { width: 100%; padding: 14px 16px; border-radius: 12px; border: 2px solid rgba(255,255,255,.25); background: rgba(0,0,0,.25); color: #fff; font-size: 1.2rem; }
   input:focus { outline: 3px solid var(--gold); outline-offset: 1px; }
+  .chars { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .chars button { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px 4px 10px; border-radius: 16px; border: 2px solid rgba(255,255,255,.2); background: rgba(255,255,255,.08); color: #fff; font-weight: 700; font-size: .95rem; }
+  .chars button img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 12px; }
+  .chars button.taken { opacity: .3; }
+  .av { width: 2em; height: 2em; border-radius: 50%; object-fit: cover; vertical-align: middle; border: 2px solid var(--gold); background: #2b3b6e; }
+  .av.ini { display: inline-grid; place-items: center; font-weight: 800; color: #fff; }
+  .av.sm { width: 1.8em; height: 1.8em; } .av.md { width: 7vh; height: 7vh; } .av.lg { width: 11vh; height: 11vh; border-width: .5vh; font-size: 5vh; }
+  .mewho { display: flex; align-items: center; gap: 8px; }
+  .wins { display: flex; flex-wrap: wrap; gap: 2vh 1.6vw; }
+  .win { display: flex; flex-direction: column; align-items: center; gap: .6vh; animation: pop .6s ease-out backwards; }
+  .win span { font-size: 2.6vh; font-weight: 700; } .win b { color: #8ee6a6; font-size: 3vh; }
+  .nadie { font-size: 4vh; opacity: .85; }
   .names { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
   .names button { padding: 14px 8px; border-radius: 14px; border: 2px solid rgba(255,255,255,.2); background: rgba(255,255,255,.08); color: #fff; font-size: 1.1rem; font-weight: 600; }
   .names button.taken { opacity: .35; }
@@ -110,14 +122,22 @@
   .anuncio .sub { font-size: 5vh; }
   .anuncio img { width: 20vh; }
   /* rosco en la tele */
-  .rosco { position: absolute; inset: 0; display: grid; grid-template-columns: 84vh 1fr; align-items: center; gap: 3vw; padding: 4vh 4vw; background: rgba(5,10,30,.6); }
-  .wheel { position: relative; width: 78vh; height: 78vh; }
-  .wheel .l { position: absolute; width: 7.2vh; height: 7.2vh; margin: -3.6vh 0 0 -3.6vh; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 3.6vh; background: var(--blue); border: .4vh solid rgba(255,255,255,.7); color: #fff; transition: all .5s; }
-  .wheel .l.ok { background: var(--ok); } .wheel .l.bad { background: var(--bad); }
-  .wheel .l.cur { background: var(--gold); color: #3a1d00; transform: scale(1.35); box-shadow: 0 0 40px rgba(242,193,78,.9); z-index: 2; }
-  .wheel .mid { position: absolute; inset: 22%; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
-  .wheel .mid .L { font-family: Georgia, serif; font-size: 20vh; color: var(--gold); line-height: 1; text-shadow: 0 6px 30px rgba(0,0,0,.6); }
-  .wheel .mid .secs { font-size: 6vh; font-weight: 800; }
+.rosco { position: absolute; inset: 0; display: grid; grid-template-columns: 90vh 1fr; align-items: center; gap: 3vw; padding: 3vh 4vw 3vh 3vw; background: radial-gradient(circle at 30% 50%, rgba(20,40,110,.75), rgba(5,10,30,.85)); }
+  .wheel { position: relative; width: 86vh; height: 86vh; }
+  .wheel .l { position: absolute; width: 8.6vh; height: 8.6vh; margin: -4.3vh 0 0 -4.3vh; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 4.4vh; font-family: Arial, sans-serif;
+    background: radial-gradient(circle at 35% 30%, #5b8cff, #1d4ed8 60%, #0f2f8a); border: .45vh solid #fff; color: #fff; box-shadow: 0 .6vh 1.4vh rgba(0,0,0,.5), inset 0 -.6vh 1vh rgba(0,0,0,.3); transition: all .5s; text-shadow: 0 2px 4px rgba(0,0,0,.5); z-index: 1; }
+  .wheel .l.ok { background: radial-gradient(circle at 35% 30%, #6ee7a0, #16a34a 60%, #0d6b30); }
+  .wheel .l.bad { background: radial-gradient(circle at 35% 30%, #ff8a8a, #dc2626 60%, #8a1010); }
+  .wheel .l.off { opacity: .35; }
+  .wheel .l.cur { background: radial-gradient(circle at 35% 30%, #ffe9a3, #F2C14E 60%, #b07d12); color: #3a1d00; transform: scale(1.3); box-shadow: 0 0 4vh rgba(242,193,78,.95); z-index: 2; text-shadow: none; }
+  .wheel::before { content: ""; position: absolute; inset: 10%; border-radius: 50%; background: radial-gradient(circle, rgba(10,25,80,.9), rgba(5,10,40,.95)); border: .6vh solid rgba(255,255,255,.15); box-shadow: inset 0 0 6vh rgba(0,0,0,.6); }
+  .wheel .mid { position: absolute; inset: 16%; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 1vh; }
+  .wheel .mid .L { font-family: "Arial Black", Arial, sans-serif; font-size: 24vh; color: #fff; line-height: 1; text-shadow: 0 0 4vh rgba(91,140,255,.9); }
+  .wheel .mid .secs { font-size: 7vh; font-weight: 800; color: var(--gold); }
+  .rfoto { width: 44vh; height: 44vh; border-radius: 50%; overflow: hidden; border: 1vh solid #8ee6a6; box-shadow: 0 0 6vh rgba(80,255,150,.6); animation: pop .7s ease-out; background: #000; }
+  .rfoto img { width: 100%; height: 100%; object-fit: cover; }
+  .rname { font-family: Georgia, serif; font-size: 5vh; color: #b6ffcf; text-shadow: 0 3px 10px #000; }
+  .rname.big { font-size: 9vh; animation: pop .7s ease-out; }
   .rside { display: flex; flex-direction: column; gap: 2.4vh; }
   .rside .modo { font-size: 3.4vh; color: var(--gold); letter-spacing: .1em; }
   .rside .def { font-family: Georgia, serif; font-size: 5.4vh; line-height: 1.18; text-align: left; text-shadow: 0 3px 12px rgba(0,0,0,.6); }
@@ -183,7 +203,10 @@
   const ROSCO = [{"l": "A", "modo": "empieza", "def": "Nombre de la hermana de Paulina", "r": "Anselma", "inc": ["Anastacia", "Anacleta", "Analía"]}, {"l": "B", "modo": "empieza", "def": "Nombre del equipo al cual se han convertido muchos", "r": "Boca", "inc": ["Belgrano", "Borussia Dortmund", "Banfield"]}, {"l": "C", "modo": "empieza", "def": "Tía que vivía cerca del Tu y Yo", "r": "Caterina", "inc": ["Catalina", "Cata", "Carlota"]}, {"l": "D", "modo": "empieza", "def": "Bisabuela del que sabe", "r": "Diomira", "inc": ["Dina", "Diana", "Débora"]}];        // [{l:'A', modo:'empieza'|'contiene', def, r}]
   const FAMILIA_Q = [{"pregunta": "¿Quién trae siempre el champú?", "opciones": ["Cristina", "Diego", "Pablo", "Nadie"], "correcta": "Cristina"}, {"pregunta": "¿En qué año se fundó el Circolo Trentino?", "opciones": ["1890", "1989", "1990", "1991"], "correcta": "1990"}];     // [{pregunta, opciones:[...], correcta, foto?}]
   const QR = 'data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0nMS4wJyBlbmNvZGluZz0nVVRGLTgnPz4KPHN2ZyB3aWR0aD0iMzdtbSIgaGVpZ2h0PSIzN21tIiB2ZXJzaW9uPSIxLjEiIHZpZXdCb3g9IjAgMCAzNyAzNyIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCBmaWxsPSJ3aGl0ZSIgeD0iMCIgeT0iMCIgd2lkdGg9IjEwMCUiIGhlaWdodD0iMTAwJSIvPjxwYXRoIGQ9Ik0yLDJIM1YzSDJ6TTMsMkg0VjNIM3pNNCwySDVWM0g0ek01LDJINlYzSDV6TTYsMkg3VjNINnpNNywySDhWM0g3ek04LDJIOVYzSDh6TTEwLDJIMTFWM0gxMHpNMTEsMkgxMlYzSDExek0xMiwySDEzVjNIMTJ6TTEzLDJIMTRWM0gxM3pNMTUsMkgxNlYzSDE1ek0xOCwySDE5VjNIMTh6TTE5LDJIMjBWM0gxOXpNMjEsMkgyMlYzSDIxek0yMiwySDIzVjNIMjJ6TTIzLDJIMjRWM0gyM3pNMjUsMkgyNlYzSDI1ek0yOCwySDI5VjNIMjh6TTI5LDJIMzBWM0gyOXpNMzAsMkgzMVYzSDMwek0zMSwySDMyVjNIMzF6TTMyLDJIMzNWM0gzMnpNMzMsMkgzNFYzSDMzek0zNCwySDM1VjNIMzR6TTIsM0gzVjRIMnpNOCwzSDlWNEg4ek0xMCwzSDExVjRIMTB6TTEyLDNIMTNWNEgxMnpNMTQsM0gxNVY0SDE0ek0xNSwzSDE2VjRIMTV6TTE4LDNIMTlWNEgxOHpNMjAsM0gyMVY0SDIwek0yNSwzSDI2VjRIMjV6TTI2LDNIMjdWNEgyNnpNMjgsM0gyOVY0SDI4ek0zNCwzSDM1VjRIMzR6TTIsNEgzVjVIMnpNNCw0SDVWNUg0ek01LDRINlY1SDV6TTYsNEg3VjVINnpNOCw0SDlWNUg4ek0xMSw0SDEyVjVIMTF6TTEyLDRIMTNWNUgxMnpNMTcsNEgxOFY1SDE3ek0xOSw0SDIwVjVIMTl6TTIxLDRIMjJWNUgyMXpNMjUsNEgyNlY1SDI1ek0yNiw0SDI3VjVIMjZ6TTI4LDRIMjlWNUgyOHpNMzAsNEgzMVY1SDMwek0zMSw0SDMyVjVIMzF6TTMyLDRIMzNWNUgzMnpNMzQsNEgzNVY1SDM0ek0yLDVIM1Y2SDJ6TTQsNUg1VjZINHpNNSw1SDZWNkg1ek02LDVIN1Y2SDZ6TTgsNUg5VjZIOHpNMTAsNUgxMVY2SDEwek0xMSw1SDEyVjZIMTF6TTEyLDVIMTNWNkgxMnpNMTYsNUgxN1Y2SDE2ek0xOCw1SDE5VjZIMTh6TTIxLDVIMjJWNkgyMXpNMjIsNUgyM1Y2SDIyek0yNCw1SDI1VjZIMjR6TTI1LDVIMjZWNkgyNXpNMjYsNUgyN1Y2SDI2ek0yOCw1SDI5VjZIMjh6TTMwLDVIMzFWNkgzMHpNMzEsNUgzMlY2SDMxek0zMiw1SDMzVjZIMzJ6TTM0LDVIMzVWNkgzNHpNMiw2SDNWN0gyek00LDZINVY3SDR6TTUsNkg2VjdINXpNNiw2SDdWN0g2ek04LDZIOVY3SDh6TTEyLDZIMTNWN0gxMnpNMTUsNkgxNlY3SDE1ek0xNiw2SDE3VjdIMTZ6TTE5LDZIMjBWN0gxOXpNMjIsNkgyM1Y3SDIyek0yNCw2SDI1VjdIMjR6TTI2LDZIMjdWN0gyNnpNMjgsNkgyOVY3SDI4ek0zMCw2SDMxVjdIMzB6TTMxLDZIMzJWN0gzMXpNMzIsNkgzM1Y3SDMyek0zNCw2SDM1VjdIMzR6TTIsN0gzVjhIMnpNOCw3SDlWOEg4ek0xMSw3SDEyVjhIMTF6TTEyLDdIMTNWOEgxMnpNMTMsN0gxNFY4SDEzek0xNiw3SDE3VjhIMTZ6TTIwLDdIMjFWOEgyMHpNMjEsN0gyMlY4SDIxek0yMiw3SDIzVjhIMjJ6TTIzLDdIMjRWOEgyM3pNMjYsN0gyN1Y4SDI2ek0yOCw3SDI5VjhIMjh6TTM0LDdIMzVWOEgzNHpNMiw4SDNWOUgyek0zLDhINFY5SDN6TTQsOEg1VjlINHpNNSw4SDZWOUg1ek02LDhIN1Y5SDZ6TTcsOEg4VjlIN3pNOCw4SDlWOUg4ek0xMCw4SDExVjlIMTB6TTEyLDhIMTNWOUgxMnpNMTQsOEgxNVY5SDE0ek0xNiw4SDE3VjlIMTZ6TTE4LDhIMTlWOUgxOHpNMjAsOEgyMVY5SDIwek0yMiw4SDIzVjlIMjJ6TTI0LDhIMjVWOUgyNHpNMjYsOEgyN1Y5SDI2ek0yOCw4SDI5VjlIMjh6TTI5LDhIMzBWOUgyOXpNMzAsOEgzMVY5SDMwek0zMSw4SDMyVjlIMzF6TTMyLDhIMzNWOUgzMnpNMzMsOEgzNFY5SDMzek0zNCw4SDM1VjlIMzR6TTEwLDlIMTFWMTBIMTB6TTExLDlIMTJWMTBIMTF6TTEyLDlIMTNWMTBIMTJ6TTE0LDlIMTVWMTBIMTR6TTE2LDlIMTdWMTBIMTZ6TTE5LDlIMjBWMTBIMTl6TTIyLDlIMjNWMTBIMjJ6TTI0LDlIMjVWMTBIMjR6TTI2LDlIMjdWMTBIMjZ6TTIsMTBIM1YxMUgyek00LDEwSDVWMTFINHpNNSwxMEg2VjExSDV6TTcsMTBIOFYxMUg3ek04LDEwSDlWMTFIOHpNOSwxMEgxMFYxMUg5ek0xMSwxMEgxMlYxMUgxMXpNMTQsMTBIMTVWMTFIMTR6TTE2LDEwSDE3VjExSDE2ek0xOCwxMEgxOVYxMUgxOHpNMTksMTBIMjBWMTFIMTl6TTIwLDEwSDIxVjExSDIwek0yMSwxMEgyMlYxMUgyMXpNMjMsMTBIMjRWMTFIMjN6TTI0LDEwSDI1VjExSDI0ek0yOCwxMEgyOVYxMUgyOHpNMzEsMTBIMzJWMTFIMzF6TTMzLDEwSDM0VjExSDMzek0zNCwxMEgzNVYxMUgzNHpNMiwxMUgzVjEySDJ6TTQsMTFINVYxMkg0ek05LDExSDEwVjEySDl6TTEwLDExSDExVjEySDEwek0xMiwxMUgxM1YxMkgxMnpNMjAsMTFIMjFWMTJIMjB6TTIxLDExSDIyVjEySDIxek0yMiwxMUgyM1YxMkgyMnpNMjMsMTFIMjRWMTJIMjN6TTI0LDExSDI1VjEySDI0ek0yNSwxMUgyNlYxMkgyNXpNMjgsMTFIMjlWMTJIMjh6TTI5LDExSDMwVjEySDI5ek0zMSwxMUgzMlYxMkgzMXpNMzIsMTFIMzNWMTJIMzJ6TTM0LDExSDM1VjEySDM0ek00LDEySDVWMTNINHpNNSwxMkg2VjEzSDV6TTYsMTJIN1YxM0g2ek03LDEySDhWMTNIN3pNOCwxMkg5VjEzSDh6TTksMTJIMTBWMTNIOXpNMTEsMTJIMTJWMTNIMTF6TTEyLDEySDEzVjEzSDEyek0xMywxMkgxNFYxM0gxM3pNMTQsMTJIMTVWMTNIMTR6TTE2LDEySDE3VjEzSDE2ek0xOCwxMkgxOVYxM0gxOHpNMTksMTJIMjBWMTNIMTl6TTIzLDEySDI0VjEzSDIzek0yNSwxMkgyNlYxM0gyNXpNMjgsMTJIMjlWMTNIMjh6TTI5LDEySDMwVjEzSDI5ek0zMCwxMkgzMVYxM0gzMHpNMzEsMTJIMzJWMTNIMzF6TTMzLDEySDM0VjEzSDMzek0zNCwxMkgzNVYxM0gzNHpNMiwxM0gzVjE0SDJ6TTMsMTNINFYxNEgzek00LDEzSDVWMTRINHpNNywxM0g4VjE0SDd6TTE0LDEzSDE1VjE0SDE0ek0xNSwxM0gxNlYxNEgxNXpNMTYsMTNIMTdWMTRIMTZ6TTE3LDEzSDE4VjE0SDE3ek0yMCwxM0gyMVYxNEgyMHpNMjIsMTNIMjNWMTRIMjJ6TTI0LDEzSDI1VjE0SDI0ek0yNiwxM0gyN1YxNEgyNnpNMjksMTNIMzBWMTRIMjl6TTMxLDEzSDMyVjE0SDMxek0zMywxM0gzNFYxNEgzM3pNMywxNEg0VjE1SDN6TTQsMTRINVYxNUg0ek01LDE0SDZWMTVINXpNNiwxNEg3VjE1SDZ6TTgsMTRIOVYxNUg4ek0xMCwxNEgxMVYxNUgxMHpNMTIsMTRIMTNWMTVIMTJ6TTIwLDE0SDIxVjE1SDIwek0yMywxNEgyNFYxNUgyM3pNMjUsMTRIMjZWMTVIMjV6TTI2LDE0SDI3VjE1SDI2ek0yOSwxNEgzMFYxNUgyOXpNMzAsMTRIMzFWMTVIMzB6TTMxLDE0SDMyVjE1SDMxek0zNCwxNEgzNVYxNUgzNHpNNCwxNUg1VjE2SDR6TTksMTVIMTBWMTZIOXpNMTAsMTVIMTFWMTZIMTB6TTExLDE1SDEyVjE2SDExek0xMiwxNUgxM1YxNkgxMnpNMTMsMTVIMTRWMTZIMTN6TTE1LDE1SDE2VjE2SDE1ek0xOCwxNUgxOVYxNkgxOHpNMjAsMTVIMjFWMTZIMjB6TTI2LDE1SDI3VjE2SDI2ek0yOSwxNUgzMFYxNkgyOXpNMzMsMTVIMzRWMTZIMzN6TTQsMTZINVYxN0g0ek04LDE2SDlWMTdIOHpNOSwxNkgxMFYxN0g5ek0xMCwxNkgxMVYxN0gxMHpNMTcsMTZIMThWMTdIMTd6TTE4LDE2SDE5VjE3SDE4ek0yMywxNkgyNFYxN0gyM3pNMjQsMTZIMjVWMTdIMjR6TTI2LDE2SDI3VjE3SDI2ek0yOCwxNkgyOVYxN0gyOHpNMzEsMTZIMzJWMTdIMzF6TTMsMTdINFYxOEgzek00LDE3SDVWMThINHpNNSwxN0g2VjE4SDV6TTcsMTdIOFYxOEg3ek0xMCwxN0gxMVYxOEgxMHpNMTQsMTdIMTVWMThIMTR6TTE4LDE3SDE5VjE4SDE4ek0yMCwxN0gyMVYxOEgyMHpNMjEsMTdIMjJWMThIMjF6TTIyLDE3SDIzVjE4SDIyek0yMywxN0gyNFYxOEgyM3pNMjcsMTdIMjhWMThIMjd6TTI4LDE3SDI5VjE4SDI4ek0yOSwxN0gzMFYxOEgyOXpNMzAsMTdIMzFWMThIMzB6TTMxLDE3SDMyVjE4SDMxek0zMiwxN0gzM1YxOEgzMnpNMiwxOEgzVjE5SDJ6TTMsMThINFYxOUgzek00LDE4SDVWMTlINHpNNywxOEg4VjE5SDd6TTgsMThIOVYxOUg4ek05LDE4SDEwVjE5SDl6TTEwLDE4SDExVjE5SDEwek0xMywxOEgxNFYxOUgxM3pNMTQsMThIMTVWMTlIMTR6TTE1LDE4SDE2VjE5SDE1ek0xNywxOEgxOFYxOUgxN3pNMjAsMThIMjFWMTlIMjB6TTIxLDE4SDIyVjE5SDIxek0yMiwxOEgyM1YxOUgyMnpNMjMsMThIMjRWMTlIMjN6TTI1LDE4SDI2VjE5SDI1ek0yNywxOEgyOFYxOUgyN3pNMjgsMThIMjlWMTlIMjh6TTMwLDE4SDMxVjE5SDMwek0zMiwxOEgzM1YxOUgzMnpNMywxOUg0VjIwSDN6TTcsMTlIOFYyMEg3ek05LDE5SDEwVjIwSDl6TTEwLDE5SDExVjIwSDEwek0xNSwxOUgxNlYyMEgxNXpNMTcsMTlIMThWMjBIMTd6TTE5LDE5SDIwVjIwSDE5ek0yMCwxOUgyMVYyMEgyMHpNMjIsMTlIMjNWMjBIMjJ6TTIzLDE5SDI0VjIwSDIzek0yNSwxOUgyNlYyMEgyNXpNMjYsMTlIMjdWMjBIMjZ6TTI4LDE5SDI5VjIwSDI4ek0zMCwxOUgzMVYyMEgzMHpNMzEsMTlIMzJWMjBIMzF6TTMzLDE5SDM0VjIwSDMzek0zNCwxOUgzNVYyMEgzNHpNMywyMEg0VjIxSDN6TTQsMjBINVYyMUg0ek02LDIwSDdWMjFINnpNNywyMEg4VjIxSDd6TTgsMjBIOVYyMUg4ek05LDIwSDEwVjIxSDl6TTExLDIwSDEyVjIxSDExek0xMywyMEgxNFYyMUgxM3pNMTQsMjBIMTVWMjFIMTR6TTE3LDIwSDE4VjIxSDE3ek0xOCwyMEgxOVYyMUgxOHpNMTksMjBIMjBWMjFIMTl6TTI0LDIwSDI1VjIxSDI0ek0yNiwyMEgyN1YyMUgyNnpNMjcsMjBIMjhWMjFIMjd6TTI4LDIwSDI5VjIxSDI4ek0yOSwyMEgzMFYyMUgyOXpNMzAsMjBIMzFWMjFIMzB6TTMyLDIwSDMzVjIxSDMyek0zMywyMEgzNFYyMUgzM3pNMiwyMUgzVjIySDJ6TTYsMjFIN1YyMkg2ek03LDIxSDhWMjJIN3pNMTAsMjFIMTFWMjJIMTB6TTExLDIxSDEyVjIySDExek0xMiwyMUgxM1YyMkgxMnpNMTYsMjFIMTdWMjJIMTZ6TTIxLDIxSDIyVjIySDIxek0yMywyMUgyNFYyMkgyM3pNMjcsMjFIMjhWMjJIMjd6TTMwLDIxSDMxVjIySDMwek0zMywyMUgzNFYyMkgzM3pNNSwyMkg2VjIzSDV6TTYsMjJIN1YyM0g2ek03LDIySDhWMjNIN3pNOCwyMkg5VjIzSDh6TTksMjJIMTBWMjNIOXpNMTAsMjJIMTFWMjNIMTB6TTExLDIySDEyVjIzSDExek0xMiwyMkgxM1YyM0gxMnpNMTMsMjJIMTRWMjNIMTN6TTE0LDIySDE1VjIzSDE0ek0xNSwyMkgxNlYyM0gxNXpNMTcsMjJIMThWMjNIMTd6TTIwLDIySDIxVjIzSDIwek0yMiwyMkgyM1YyM0gyMnpNMjYsMjJIMjdWMjNIMjZ6TTI3LDIySDI4VjIzSDI3ek0zMSwyMkgzMlYyM0gzMXpNMzIsMjJIMzNWMjNIMzJ6TTMzLDIySDM0VjIzSDMzek0yLDIzSDNWMjRIMnpNMywyM0g0VjI0SDN6TTQsMjNINVYyNEg0ek03LDIzSDhWMjRIN3pNMTEsMjNIMTJWMjRIMTF6TTE1LDIzSDE2VjI0SDE1ek0xNywyM0gxOFYyNEgxN3pNMjAsMjNIMjFWMjRIMjB6TTIzLDIzSDI0VjI0SDIzek0yNSwyM0gyNlYyNEgyNXpNMjcsMjNIMjhWMjRIMjd6TTI4LDIzSDI5VjI0SDI4ek0zMSwyM0gzMlYyNEgzMXpNMzIsMjNIMzNWMjRIMzJ6TTM0LDIzSDM1VjI0SDM0ek00LDI0SDVWMjVINHpNNiwyNEg3VjI1SDZ6TTgsMjRIOVYyNUg4ek05LDI0SDEwVjI1SDl6TTEwLDI0SDExVjI1SDEwek0xMiwyNEgxM1YyNUgxMnpNMTUsMjRIMTZWMjVIMTV6TTE4LDI0SDE5VjI1SDE4ek0xOSwyNEgyMFYyNUgxOXpNMjAsMjRIMjFWMjVIMjB6TTI1LDI0SDI2VjI1SDI1ek0yOCwyNEgyOVYyNUgyOHpNMjksMjRIMzBWMjVIMjl6TTMxLDI0SDMyVjI1SDMxek0zMiwyNEgzM1YyNUgzMnpNMzMsMjRIMzRWMjVIMzN6TTM0LDI0SDM1VjI1SDM0ek0zLDI1SDRWMjZIM3pNNiwyNUg3VjI2SDZ6TTEzLDI1SDE0VjI2SDEzek0xNCwyNUgxNVYyNkgxNHpNMTUsMjVIMTZWMjZIMTV6TTE4LDI1SDE5VjI2SDE4ek0yMCwyNUgyMVYyNkgyMHpNMjEsMjVIMjJWMjZIMjF6TTI0LDI1SDI1VjI2SDI0ek0yNSwyNUgyNlYyNkgyNXpNMjcsMjVIMjhWMjZIMjd6TTI5LDI1SDMwVjI2SDI5ek0zMCwyNUgzMVYyNkgzMHpNMzEsMjVIMzJWMjZIMzF6TTMzLDI1SDM0VjI2SDMzek0zNCwyNUgzNVYyNkgzNHpNMiwyNkgzVjI3SDJ6TTQsMjZINVYyN0g0ek01LDI2SDZWMjdINXpNOCwyNkg5VjI3SDh6TTEwLDI2SDExVjI3SDEwek0xMSwyNkgxMlYyN0gxMXpNMTMsMjZIMTRWMjdIMTN6TTE0LDI2SDE1VjI3SDE0ek0xNywyNkgxOFYyN0gxN3pNMTksMjZIMjBWMjdIMTl6TTI1LDI2SDI2VjI3SDI1ek0yNiwyNkgyN1YyN0gyNnpNMjcsMjZIMjhWMjdIMjd6TTI4LDI2SDI5VjI3SDI4ek0yOSwyNkgzMFYyN0gyOXpNMzAsMjZIMzFWMjdIMzB6TTMzLDI2SDM0VjI3SDMzek0zNCwyNkgzNVYyN0gzNHpNMTAsMjdIMTFWMjhIMTB6TTEyLDI3SDEzVjI4SDEyek0xNCwyN0gxNVYyOEgxNHpNMTUsMjdIMTZWMjhIMTV6TTE2LDI3SDE3VjI4SDE2ek0xNywyN0gxOFYyOEgxN3pNMTgsMjdIMTlWMjhIMTh6TTE5LDI3SDIwVjI4SDE5ek0yMSwyN0gyMlYyOEgyMXpNMjIsMjdIMjNWMjhIMjJ6TTI0LDI3SDI1VjI4SDI0ek0yNSwyN0gyNlYyOEgyNXpNMjYsMjdIMjdWMjhIMjZ6TTMwLDI3SDMxVjI4SDMwek0zMSwyN0gzMlYyOEgzMXpNMiwyOEgzVjI5SDJ6TTMsMjhINFYyOUgzek00LDI4SDVWMjlINHpNNSwyOEg2VjI5SDV6TTYsMjhIN1YyOUg2ek03LDI4SDhWMjlIN3pNOCwyOEg5VjI5SDh6TTEwLDI4SDExVjI5SDEwek0xMywyOEgxNFYyOUgxM3pNMTQsMjhIMTVWMjlIMTR6TTE1LDI4SDE2VjI5SDE1ek0xNiwyOEgxN1YyOUgxNnpNMTgsMjhIMTlWMjlIMTh6TTIxLDI4SDIyVjI5SDIxek0yMiwyOEgyM1YyOUgyMnpNMjQsMjhIMjVWMjlIMjR6TTI1LDI4SDI2VjI5SDI1ek0yNiwyOEgyN1YyOUgyNnpNMjgsMjhIMjlWMjlIMjh6TTMwLDI4SDMxVjI5SDMwek0yLDI5SDNWMzBIMnpNOCwyOUg5VjMwSDh6TTEwLDI5SDExVjMwSDEwek0xMSwyOUgxMlYzMEgxMXpNMTUsMjlIMTZWMzBIMTV6TTE4LDI5SDE5VjMwSDE4ek0yMywyOUgyNFYzMEgyM3pNMjQsMjlIMjVWMzBIMjR6TTI1LDI5SDI2VjMwSDI1ek0yNiwyOUgyN1YzMEgyNnpNMzAsMjlIMzFWMzBIMzB6TTMxLDI5SDMyVjMwSDMxek0zMiwyOUgzM1YzMEgzMnpNMzMsMjlIMzRWMzBIMzN6TTM0LDI5SDM1VjMwSDM0ek0yLDMwSDNWMzFIMnpNNCwzMEg1VjMxSDR6TTUsMzBINlYzMUg1ek02LDMwSDdWMzFINnpNOCwzMEg5VjMxSDh6TTExLDMwSDEyVjMxSDExek0xMiwzMEgxM1YzMUgxMnpNMTMsMzBIMTRWMzFIMTN6TTE0LDMwSDE1VjMxSDE0ek0xNywzMEgxOFYzMUgxN3pNMTksMzBIMjBWMzFIMTl6TTIyLDMwSDIzVjMxSDIyek0yNSwzMEgyNlYzMUgyNXpNMjYsMzBIMjdWMzFIMjZ6TTI3LDMwSDI4VjMxSDI3ek0yOCwzMEgyOVYzMUgyOHpNMjksMzBIMzBWMzFIMjl6TTMwLDMwSDMxVjMxSDMwek0zMiwzMEgzM1YzMUgzMnpNMzMsMzBIMzRWMzFIMzN6TTIsMzFIM1YzMkgyek00LDMxSDVWMzJINHpNNSwzMUg2VjMySDV6TTYsMzFIN1YzMkg2ek04LDMxSDlWMzJIOHpNMTAsMzFIMTFWMzJIMTB6TTExLDMxSDEyVjMySDExek0xMywzMUgxNFYzMkgxM3pNMTUsMzFIMTZWMzJIMTV6TTE2LDMxSDE3VjMySDE2ek0yMCwzMUgyMVYzMkgyMHpNMjEsMzFIMjJWMzJIMjF6TTIyLDMxSDIzVjMySDIyek0yMywzMUgyNFYzMkgyM3pNMjUsMzFIMjZWMzJIMjV6TTI5LDMxSDMwVjMySDI5ek0zMiwzMUgzM1YzMkgzMnpNMzMsMzFIMzRWMzJIMzN6TTM0LDMxSDM1VjMySDM0ek0yLDMySDNWMzNIMnpNNCwzMkg1VjMzSDR6TTUsMzJINlYzM0g1ek02LDMySDdWMzNINnpNOCwzMkg5VjMzSDh6TTEwLDMySDExVjMzSDEwek0xMSwzMkgxMlYzM0gxMXpNMTMsMzJIMTRWMzNIMTN6TTE1LDMySDE2VjMzSDE1ek0xOSwzMkgyMFYzM0gxOXpNMjAsMzJIMjFWMzNIMjB6TTIxLDMySDIyVjMzSDIxek0yMywzMkgyNFYzM0gyM3pNMjYsMzJIMjdWMzNIMjZ6TTI4LDMySDI5VjMzSDI4ek0yOSwzMkgzMFYzM0gyOXpNMzEsMzJIMzJWMzNIMzF6TTMyLDMySDMzVjMzSDMyek0yLDMzSDNWMzRIMnpNOCwzM0g5VjM0SDh6TTE0LDMzSDE1VjM0SDE0ek0xNSwzM0gxNlYzNEgxNXpNMTcsMzNIMThWMzRIMTd6TTE4LDMzSDE5VjM0SDE4ek0xOSwzM0gyMFYzNEgxOXpNMjEsMzNIMjJWMzRIMjF6TTI1LDMzSDI2VjM0SDI1ek0yNiwzM0gyN1YzNEgyNnpNMjcsMzNIMjhWMzRIMjd6TTI5LDMzSDMwVjM0SDI5ek0zMCwzM0gzMVYzNEgzMHpNMzQsMzNIMzVWMzRIMzR6TTIsMzRIM1YzNUgyek0zLDM0SDRWMzVIM3pNNCwzNEg1VjM1SDR6TTUsMzRINlYzNUg1ek02LDM0SDdWMzVINnpNNywzNEg4VjM1SDd6TTgsMzRIOVYzNUg4ek0xMCwzNEgxMVYzNUgxMHpNMTEsMzRIMTJWMzVIMTF6TTEzLDM0SDE0VjM1SDEzek0xNSwzNEgxNlYzNUgxNXpNMTYsMzRIMTdWMzVIMTZ6TTE3LDM0SDE4VjM1SDE3ek0xOCwzNEgxOVYzNUgxOHpNMTksMzRIMjBWMzVIMTl6TTIyLDM0SDIzVjM1SDIyek0yMywzNEgyNFYzNUgyM3pNMjQsMzRIMjVWMzVIMjR6TTI1LDM0SDI2VjM1SDI1ek0yOCwzNEgyOVYzNUgyOHpNMzAsMzRIMzFWMzVIMzB6TTMyLDM0SDMzVjM1SDMyeiIgZmlsbD0iIzAwMDAwMCIgZmlsbC1vcGFjaXR5PSIxIiBmaWxsLXJ1bGU9Im5vbnplcm8iIHN0cm9rZT0ibm9uZSIvPjwvc3ZnPg==';
-  const NOMBRES = ['Cristina', 'Diego', 'José', 'Julio', 'Lucca', 'Lucy', 'María José', 'Matías', 'Mónica', 'Nelly', 'Pablo', 'Bueli', 'Santiago'];
+  const CHARS = [{"id": "julius", "nombre": "Julius"}, {"id": "karatekid", "nombre": "Karate Kid"}, {"id": "ladotora", "nombre": "La Dotora"}, {"id": "lulu", "nombre": "Lulú"}, {"id": "tripis", "nombre": "Tripis"}, {"id": "tuchi", "nombre": "Tuchi"}, {"id": "abuelita", "nombre": "Abuelita"}, {"id": "cachatelto", "nombre": "Cachatelto"}, {"id": "chukyluky", "nombre": "Chuky Luky"}, {"id": "eltiodupont", "nombre": "El tío Dupont"}, {"id": "latila", "nombre": "La Tila"}];   // personajes del primer juego familiar: [{id, nombre}]
+  const ABC = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'L', 'M', 'N', 'Ñ', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'X', 'Y', 'Z'];
+  const avSrc = av => av && CHARS.some(c => c.id === av) ? `personajes/${av}.jpg` : '';
+  const avHTML = (p, cls) => { const s = avSrc(p.av); return s ? `<img class="av ${cls || ''}" src="${s}" alt="">` : `<span class="av ini ${cls || ''}">${esc((p.name || '?').trim()[0] || '?')}</span>`; };
   const NO_TEMA = ['nelly', 'lucca', 'lucy', 'julio'];   // carpetas que no pasan tema esta noche
   const ALIAS = { paulina: 'Bueli' };
   const RSECS = 20, QSECS = 20, REVSECS = 7;
@@ -199,7 +222,7 @@
   const imgs = [...document.querySelectorAll('#slides img')];
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const nk = x => String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9ñ]/g, '');
-  const PFX = 'nv_' + (new URLSearchParams(location.search).get('rol') || '') + '_';
+  const PFX = 'nv_' + (new URLSearchParams(location.search).get('rol') || '') + (new URLSearchParams(location.search).get('id') || '') + '_';
   const store = { get(k, d) { try { const v = localStorage.getItem(PFX + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(PFX + k, JSON.stringify(v)); } catch (e) { /* nada */ } } };
   const isImg = f => /^image\//.test(f.type) || /\.(jpe?g|jfif|png|webp|gif)$/i.test(f.name);
   const isAud = f => /^audio\//.test(f.type) || /\.(mp3|m4a|wav|ogg|aac|flac)$/i.test(f.name);
@@ -215,7 +238,7 @@
 
   const S = { role: ROL_URL || store.get('role', null), files: [], M: null, steps: [], si: 0, started: false, paused: false, tok: 0, room: null,
     players: store.get('players', {}), pin: store.get('pin', String(1000 + Math.floor(Math.random() * 9000))), tm: 0, midnight: store.get('midnight', '00:00'), ensayo: false,
-    me: store.get('me', null), tv: null, tvAt: 0, remPin: store.get('rempin', ''), myAns: {} };
+    me: store.get('me', null), rsecs: store.get('rsecs', RSECS), qsecs: store.get('qsecs', QSECS), tv: null, tvAt: 0, remPin: store.get('rempin', ''), myAns: {} };
   if (BC) { S.pin = '1234'; if (S.role === 'remote' && !S.remPin) S.remPin = '1234'; }
   store.set('pin', S.pin);
 
@@ -234,12 +257,13 @@
 
   // ---------- carpetas ----------
   function classify(files) {
-    const M = { pers: {}, fondos: [], logo: null, son: null, video: null, fotosAnio: [], fotosQ: {} };
+    const M = { pers: {}, fondos: [], logo: null, son: null, video: null, fotosAnio: [], fotosQ: {}, rosco: {} };
     for (const f of files) {
       const parts = (f.webkitRelativePath || f.name).split('/');
       const root = nk(parts[0]);
       const sub = parts.length > 2 ? parts[1] : '', k = nk(sub);
       if (root.includes('nochevieja')) {
+        if (k === 'rosco' && isImg(f)) { const L = f.name.trim().toUpperCase().normalize('NFC')[0]; if (L) M.rosco[L] = f; continue; }
         if (isVid(f) && !M.video) M.video = f;
         else if (isImg(f)) { M.fotosQ[nk(sinExt(f.name))] = f; if (!/^pregunta/i.test(f.name)) M.fotosAnio.push(f); }
         else if (isAud(f) && k.startsWith('placa')) M.son = f;
@@ -345,7 +369,7 @@
 
   // ---------- jugadores ----------
   function addPoints(tok, pts) { const p = S.players[tok]; if (p) { p.pts = (p.pts || 0) + pts; } }
-  function ranking() { return Object.entries(S.players).map(([tok, p]) => ({ tok, name: p.name, pts: p.pts || 0 })).sort((a, b) => b.pts - a.pts); }
+  function ranking() { return Object.entries(S.players).map(([tok, p]) => ({ tok, name: p.name, av: p.av, pts: p.pts || 0 })).sort((a, b) => b.pts - a.pts); }
   function savePlayers() { store.set('players', S.players); }
   function allAnswered() { const n = Object.keys(S.players).filter(t => S.players[t].on).length; return n > 0 && Object.keys(G.ans).length >= n; }
 
@@ -353,13 +377,13 @@
   const G = { on: false, rev: false, left: 0, total: 0, kind: '', item: null, ans: {}, res: {}, letter: '' };
   function startRoscoLetter(st, idx) {
     const it = ROSCO[idx];
-    Object.assign(G, { on: true, rev: false, kind: 'rosco', item: it, idx, ans: {}, res: {}, left: RSECS * 1000, total: RSECS * 1000, startAt: Date.now(),
+    Object.assign(G, { on: true, rev: false, kind: 'rosco', item: it, idx, ans: {}, res: {}, left: S.rsecs * 1000, total: S.rsecs * 1000, startAt: Date.now(),
       opts: shuffle([it.r].concat(it.inc || []).filter(Boolean)), right: it.r });
     drawRosco(); publish();
   }
   function startFamQ(st) {
     const it = FAMILIA_Q[st.i];
-    Object.assign(G, { on: true, rev: false, kind: 'fq', item: it, ans: {}, res: {}, left: (it.segundos || QSECS) * 1000, total: (it.segundos || QSECS) * 1000, startAt: Date.now(),
+    Object.assign(G, { on: true, rev: false, kind: 'fq', item: it, ans: {}, res: {}, left: (it.segundos || S.qsecs) * 1000, total: (it.segundos || S.qsecs) * 1000, startAt: Date.now(),
       opts: it.opciones, right: it.correcta });
     drawFamQ(); publish();
   }
@@ -398,18 +422,26 @@
     if (s) { const v = Math.max(0, Math.ceil(G.left / 1000)); if (s.textContent !== String(v)) { s.textContent = v; if (v <= 5 && v > 0) tone(880, .08, 'square', 0, .08); } }
   }
   function namesOf(fn) { return Object.entries(S.players).filter(([tok]) => fn(tok)).map(([tok, p]) => p.name); }
+  function winnersHTML() {
+    const w = Object.entries(S.players).filter(([t]) => G.res[t] > 0).sort((a, b) => G.res[b[0]] - G.res[a[0]]);
+    if (!w.length) return '<div class="nadie">Nadie la sacó 😅</div>';
+    return `<div class="wins">${w.map(([t, p], i) => `<div class="win" style="animation-delay:${i * .15}s">${avHTML(p, 'lg')}<span>${esc(p.name)}</span><b>+${G.res[t]}</b></div>`).join('')}</div>`;
+  }
   function drawRosco() {
-    const it = G.item, N = ROSCO.length;
-    const wheel = ROSCO.map((x, i) => {
-      const a = -Math.PI / 2 + i / N * Math.PI * 2, X = 50 + 46 * Math.cos(a), Y = 50 + 46 * Math.sin(a);
-      const cls = x.l === it.l ? 'cur' : (S.wheel && S.wheel[x.l]) || '';
-      return `<div class="l ${cls}" style="left:${X}%;top:${Y}%">${esc(x.l)}</div>`;
+    const it = G.item, N = ABC.length, enJuego = new Set(ROSCO.map(x => x.l));
+    const wheel = ABC.map((l, i) => {
+      const a = -Math.PI / 2 + i / N * Math.PI * 2, X = 50 + 45 * Math.cos(a), Y = 50 + 45 * Math.sin(a);
+      const cls = l === it.l ? 'cur' : (S.wheel && S.wheel[l]) || (enJuego.has(l) ? '' : 'off');
+      return `<div class="l ${cls}" style="left:${X}%;top:${Y}%">${l}</div>`;
     }).join('');
-    const ok = namesOf(t => G.res[t] > 0), no = namesOf(t => G.ans[t] && !(G.res[t] > 0));
-    over.innerHTML = `<div class="rosco"><div class="wheel">${wheel}<div class="mid"><div class="L">${esc(it.l)}</div>${G.rev ? '' : `<div class="secs" id="gsecs">${Math.ceil(G.left / 1000)}</div>`}</div></div>
+    const foto = G.rev && S.M.rosco ? S.M.rosco[it.l] : null;
+    const mid = G.rev
+      ? (foto ? `<div class="rfoto"><img src="${U(foto)}" alt=""></div><div class="rname">${esc(it.r)}</div>` : `<div class="rname big">${esc(it.r)}</div>`)
+      : `<div class="L">${esc(it.l)}</div><div class="secs" id="gsecs">${Math.ceil(G.left / 1000)}</div>`;
+    over.innerHTML = `<div class="rosco"><div class="wheel">${wheel}<div class="mid ${G.rev ? 'rev' : ''}">${mid}</div></div>
       <div class="rside"><div class="modo">${it.modo === 'contiene' ? 'Contiene la' : 'Empieza con la'} ${esc(it.l)}</div>
         <div class="def">${esc(it.def)}</div>
-        ${G.rev ? `<div class="ans">✅ ${esc(it.r)}</div><div class="who">${ok.map(n => `<span>${esc(n)}</span>`).join('') || '<span class="no">Nadie la sacó 😅</span>'}${no.map(n => `<span class="no">${esc(n)}</span>`).join('')}</div>`
+        ${G.rev ? `<div class="ans">✅ ${esc(it.r)}</div>${winnersHTML()}`
           : `<div class="timer-tv"><div id="gbar" style="width:${G.left / G.total * 100}%"></div></div><div class="cnt" id="cnt">${Object.keys(G.ans).length} respondieron · elegí la respuesta en tu celu</div>`}</div></div>`;
   }
   function drawFamQ() {
@@ -420,7 +452,12 @@
     over.innerHTML = `<div class="q ${foto ? '' : 'nofoto'} ${G.rev ? 'rev' : ''}">${foto ? `<img src="${U(foto)}" alt="">` : ''}
       <div class="side"><span class="tag">👪 Pregunta familiar</span><div class="preg">${esc(it.pregunta)}</div>
       <div class="opts">${it.opciones.map((o, i) => `<div class="opt ${o === it.correcta ? 'good' : ''}"><b>${L[i]}</b>${esc(o)}${G.rev ? `<i>${count(i)} 📱</i>` : ''}</div>`).join('')}</div>
-      ${G.rev ? `<div class="who">${ok.map(n => `<span>${esc(n)}</span>`).join('') || '<span class="no">Nadie acertó 😅</span>'}</div>` : `<div class="timer-tv"><div id="gbar" style="width:100%"></div></div><div class="cnt" id="cnt"><span id="gsecs">${Math.ceil(G.left / 1000)}</span> s · ${Object.keys(G.ans).length} respondieron</div>`}</div></div>`;
+      ${G.rev ? winnersHTML() : `<div class="timer-tv"><div id="gbar" style="width:100%"></div></div><div class="cnt" id="cnt"><span id="gsecs">${Math.ceil(G.left / 1000)}</span> s · ${Object.keys(G.ans).length} respondieron</div>`}</div></div>`;
+  }
+
+  function rankHTML(title) {
+    const r = ranking().slice(0, 10);
+    return `<div class="rank"><h2>${title}</h2><ol>${r.map((x, i) => `<li style="animation-delay:${(r.length - i) * .3}s">${['🥇', '🥈', '🥉'][i] || (i + 1) + '.'} ${avHTML(x, 'md')} ${esc(x.name)}<b>${x.pts}</b></li>`).join('') || '<li>Todavía no jugó nadie</li>'}</ol></div>`;
   }
 
   // ---------- el show ----------
@@ -481,7 +518,13 @@
       });
       return;
     }
+    if (st.t === 'rosco' && !st.rankDone && Object.keys(S.players).length && st.v > 0) {
+      over.innerHTML = rankHTML('📊 Así vienen');
+      wait(9000, () => { st.rankDone = true; runStep(st); });
+      return;
+    }
     if (st.t === 'rosco') {
+      st.rankDone = false;
       over.innerHTML = `<div class="anuncio"><div class="big">🔤 ¡Rosco!</div><div class="sub">Letras: ${ROSCO.slice(st.from, st.to).map(x => esc(x.l)).join(' · ')}<br>📱 Respondé escribiendo en tu celu</div></div>`;
       locutor(['nv_rosco1', 'nv_rosco2', 'nv_rosco3'][Math.min(2, st.v)], () => wait(800, () => startRoscoLetter(st, st.from)));
       publish();
@@ -493,8 +536,7 @@
       return;
     }
     if (st.t === 'ranking') {
-      const r = ranking().slice(0, 10);
-      over.innerHTML = `<div class="rank"><h2>🏆 Campeones del año</h2><ol>${r.map((x, i) => `<li style="animation-delay:${(r.length - i) * .35}s">${['🥇', '🥈', '🥉'][i] || (i + 1) + '.'} ${esc(x.name)}<b>${x.pts}</b></li>`).join('') || '<li>Todavía no jugó nadie</li>'}</ol></div>`;
+      over.innerHTML = rankHTML('🏆 Campeones del año');
       locutor('nv_ranking', () => wait(15000, next));
       return;
     }
@@ -577,8 +619,10 @@
     if (d.k === 'remote') { if (String(d.pin) === S.pin) command(String(d.cmd || ''), d.arg); else NET.sendSt({ k: 'pinbad' }); return; }
     if (d.k === 'join' && typeof d.tok === 'string' && d.tok.length < 40) {
       const name = String(d.name || '').trim().slice(0, 24); if (!name) return;
+      const av = CHARS.some(c => c.id === d.av) ? d.av : '';
+      if (av && Object.entries(S.players).some(([t, o]) => t !== d.tok && o.av === av && o.on)) return;   // personaje ocupado
       const p = S.players[d.tok] = S.players[d.tok] || { name, pts: 0, rosco: {} };
-      p.name = name; p.on = true; p.peer = from; savePlayers(); publish(); render(); return;
+      p.name = name; p.av = av; p.on = true; p.peer = from; savePlayers(); publish(); render(); return;
     }
     if (d.k === 'ans' && S.players[d.tok]) { onAnswer(d.tok, d.v); return; }
     if (d.k === 'hello') publish();
@@ -588,7 +632,7 @@
     if (d.k === 'tv') { S.tv = d; S.tvAt = Date.now(); render(); }
     if (d.k === 'pinbad' && S.role === 'remote') { S.pinBad = true; render(); }
   }
-  function hello() { emitAct({ k: 'hello' }); if (S.role === 'player' && S.me) emitAct({ k: 'join', tok: S.me.tok, name: S.me.name }); }
+  function hello() { emitAct({ k: 'hello' }); if (S.role === 'player' && S.me) emitAct({ k: 'join', tok: S.me.tok, name: S.me.name, av: S.me.av || '' }); }
   function netInit() {
     if (NET.started || !S.role) return; NET.started = true;
     if (BC) {
@@ -639,7 +683,7 @@
     const g = G.on ? { kind: G.kind, rev: G.rev, left: Math.max(0, G.left), total: G.total,
       l: G.kind === 'rosco' ? G.item.l : '', modo: G.kind === 'rosco' ? G.item.modo : '', def: G.kind === 'rosco' ? G.item.def : G.item.pregunta,
       opciones: G.opts, r: G.rev ? G.right : '', ans: Object.keys(G.ans), res: G.rev ? G.res : null } : null;
-    const pl = Object.entries(S.players).map(([tok, p]) => ({ tok, name: p.name, pts: p.pts || 0, rosco: p.rosco || {} }));
+    const pl = Object.entries(S.players).map(([tok, p]) => ({ tok, name: p.name, av: p.av || '', pts: p.pts || 0, rosco: p.rosco || {} }));
     NET.sendSt({ k: 'tv', started: S.started, si: S.si, paused: S.paused, final: S.final || '', tm: S.tm, steps: S.steps.map(s => s.label), cur: st.t || '', g, pl, letters: ROSCO.map(x => x.l) });
   }
   setInterval(() => { if (S.role === 'tv') publish(); }, 2500);
@@ -672,8 +716,8 @@
   function tvLive() { return S.tv && Date.now() - S.tvAt < 9000 ? S.tv : null; }
   function playerView() {
     if (!S.me) {
-      const taken = new Set(((tvLive() || {}).pl || []).map(p => p.name));
-      return `${header('¿Quién sos?')}<div class="card"><h2>Tocá tu nombre</h2><div class="names">${NOMBRES.map(n => `<button data-act="pick" data-v="${esc(n)}" class="${taken.has(n) ? 'taken' : ''}">${esc(n)}</button>`).join('')}</div>
+      const taken = new Set(((tvLive() || {}).pl || []).map(p => p.av).filter(Boolean));
+      return `${header('¿Quién sos?')}<div class="card"><h2>Elegí tu personaje</h2><div class="chars">${CHARS.map(c => `<button data-act="pick" data-v="${esc(c.id)}" class="${taken.has(c.id) ? 'taken' : ''}" ${taken.has(c.id) ? 'disabled' : ''}><img src="personajes/${esc(c.id)}.jpg" alt=""><span>${esc(c.nombre)}</span></button>`).join('')}</div>
         <p class="small muted" style="margin:12px 0 6px">¿No estás en la lista? Escribí tu nombre:</p>
         <div class="row" style="flex-wrap:nowrap"><input type="text" id="otro" maxlength="20" placeholder="Tu nombre" autocomplete="off"><button class="btn gold" data-act="pickOtro">Entrar</button></div></div>
         <button class="link" data-act="role0">Volver</button>`;
@@ -681,7 +725,7 @@
     const tv = tvLive();
     const mine = tv && tv.pl ? tv.pl.find(p => p.tok === S.me.tok) : null;
     const rank = tv && tv.pl ? tv.pl.slice().sort((a, b) => b.pts - a.pts).findIndex(p => p.tok === S.me.tok) + 1 : 0;
-    const bar = `<div class="mebar"><span>🙂 ${esc(S.me.name)}</span><span>${mine ? `<b>${mine.pts}</b> pts${rank ? ` · ${rank}º` : ''}` : ''}</span></div>`;
+    const bar = `<div class="mebar"><span class="mewho">${avHTML(S.me, 'sm')} ${esc(S.me.name)}</span><span>${mine ? `<b>${mine.pts}</b> pts${rank ? ` · ${rank}º` : ''}` : ''}</span></div>`;
     if (!tv) return `<div class="me">${bar}<div class="card wait"><div class="ic">📺</div>${NET.ok ? 'Buscando la tele…' : '📡 Conectando…'}<br><span class="small muted">Si no aparece, avisale a Pablo.</span></div><button class="link" data-act="salir">No soy ${esc(S.me.name)}</button></div>`;
     const mini = tv.letters && tv.letters.length ? `<div class="mini-rosco">${tv.letters.map(l => `<span class="${(mine && mine.rosco[l]) || ''} ${tv.g && tv.g.l === l ? 'cur' : ''}">${esc(l)}</span>`).join('')}</div>` : '';
     const g = tv.g;
@@ -729,12 +773,14 @@
     return `${header('Preparación de la tele')}
       <div class="card"><h2>1 · Cargá las carpetas</h2>
         <div class="row"><label class="btn gold file">📂 "juego navideño"<input type="file" data-dir="1" webkitdirectory directory multiple></label><label class="btn gold file">📂 "juego nochevieja"<input type="file" data-dir="1" webkitdirectory directory multiple></label></div>
-        ${M ? `<p class="small ok">✔ ${M.people.length} personas con tema: ${M.people.map(p => esc(p.show)).join(', ')} · video cómico: ${M.video ? '✔ ' + esc(M.video.name) : '<span class="bad">falta (ponelo en "juego nochevieja")</span>'} · ${M.fotosAnio.length} fotos para el cierre · placa ${M.logo ? '✔' : '—'} / música ${M.son ? '✔' : '—'}</p>` : '<p class="small muted">Hay que elegirlas cada vez que abrís la página en esta compu.</p>'}
+        ${M ? `<p class="small ok">✔ ${M.people.length} personas con tema: ${M.people.map(p => esc(p.show)).join(', ')} · video cómico: ${M.video ? '✔ ' + esc(M.video.name) : '<span class="bad">falta (ponelo en "juego nochevieja")</span>'} · ${M.fotosAnio.length} fotos para el cierre · placa ${M.logo ? '✔' : '—'} / música ${M.son ? '✔' : '—'} · fotos del rosco: ${Object.keys(M.rosco).length ? Object.keys(M.rosco).sort().join(' ') : '—'}</p>` : '<p class="small muted">Hay que elegirlas cada vez que abrís la página en esta compu.</p>'}
         <p class="small">Rosco: <b>${ROSCO.length}</b> letras · Preguntas familiares: <b>${FAMILIA_Q.length}</b> · Conexión: ${NET.ok ? '<span class="ok">✔ lista para los celulares</span>' : '<span class="bad">📡 conectando…</span>'}</p>
         ${!M ? '<button class="btn sec" data-act="sinCarpetas">🧪 Probar sin carpetas (solo rosco y preguntas)</button>' : ''}</div>
       <div class="card"><h2>2 · Medianoche y control</h2>
         <div class="row" style="justify-content:flex-start;align-items:center"><span>La cuenta regresiva termina a las</span><input type="time" id="mid" value="${esc(S.midnight)}" style="width:150px"></div>
         <p class="small">Faltan <b>${fmtLeft(tm - Date.now())}</b>. A 1 minuto habla el locutor, a 10 segundos arranca la cuenta gigante y a las ${hhmm(tm)} sale ¡Feliz Año Nuevo! (aunque el show no haya terminado).</p>
+        <div class="row" style="justify-content:flex-start;align-items:center;margin:8px 0"><span>⏱️ Segundos para responder: rosco</span><input type="number" id="rsecs" min="5" max="90" value="${S.rsecs}" style="width:90px">
+          <span>preguntas</span><input type="number" id="qsecs" min="5" max="90" value="${S.qsecs}" style="width:90px"></div>
         <p>🎛️ Código para el control remoto: <b style="font-size:1.6rem;color:var(--gold);letter-spacing:.15em">${esc(S.pin)}</b></p>
         <p class="small">📱 Jugadores anotados: <b>${np}</b>${np ? ` (${Object.values(S.players).map(p => esc(p.name)).join(', ')}) <button class="link" data-act="resetPlayers">Borrar puntajes y jugadores</button>` : ''}</p></div>
       ${M ? `<div class="card"><h2>3 · ¡A jugar!</h2>
@@ -765,10 +811,11 @@
     if (act === 'role') { S.role = b.dataset.v; store.set('role', S.role); netInit(); if (NET.ok) hello(); render(); return; }
     if (act === 'role0') { S.role = null; store.set('role', null); render(); return; }
     if (act === 'pick' || act === 'pickOtro') {
-      const name = act === 'pick' ? b.dataset.v : ($('#otro').value || '').trim();
+      const ch = act === 'pick' ? CHARS.find(c => c.id === b.dataset.v) : null;
+      const name = ch ? ch.nombre : ($('#otro').value || '').trim();
       if (!name) return;
-      S.me = { name, tok: Math.random().toString(36).slice(2, 12) }; store.set('me', S.me);
-      emitAct({ k: 'join', tok: S.me.tok, name });
+      S.me = { name, av: ch ? ch.id : '', tok: Math.random().toString(36).slice(2, 12) }; store.set('me', S.me);
+      emitAct({ k: 'join', tok: S.me.tok, name, av: S.me.av });
       render(); return;
     }
     if (act === 'salir') { S.me = null; store.set('me', null); render(); return; }
@@ -782,7 +829,7 @@
     if (act === 'resetPlayers') { if (confirmReset()) { S.players = {}; S.wheel = {}; savePlayers(); store.set('wheel', {}); store.set('si', 0); render(); } return; }
     if (act === 'play' || act === 'resumeFrom') start(act === 'play' ? 0 : store.get('si', 0), false);
     if (act === 'ensayo') start(0, true);
-    if (act === 'sinCarpetas') { S.M = { pers: {}, people: [], fondos: [], fotosAnio: [], fotosQ: {}, logo: null, son: null, video: null }; S.steps = buildSteps(S.M); app.dataset.h = ''; render(); return; }
+    if (act === 'sinCarpetas') { S.M = { pers: {}, people: [], fondos: [], fotosAnio: [], fotosQ: {}, rosco: {}, logo: null, son: null, video: null }; S.steps = buildSteps(S.M); app.dataset.h = ''; render(); return; }
     if (r) {
       emitAct({ k: 'remote', pin: S.remPin, cmd: r, arg: b.dataset.i });
       if (S.tv) { if (r === 'pause') S.tv.paused = true; if (r === 'resume') S.tv.paused = false; if (r === 'goto') S.tv.si = Number(b.dataset.i); app.dataset.h = ''; render(); }
@@ -801,6 +848,7 @@
     if (e.target.id === 'fpin') { const v = ($('#pinin').value || '').trim(); if (v) { S.remPin = v; S.pinBad = false; store.set('rempin', v); render(); } }
   });
   app.addEventListener('change', e => {
+    if (e.target.id === 'rsecs' || e.target.id === 'qsecs') { const v = Math.max(5, Math.min(90, Number(e.target.value) || 20)); S[e.target.id] = v; store.set(e.target.id, v); app.dataset.h = ''; render(); return; }
     if (e.target.id === 'mid') { S.midnight = e.target.value || '00:00'; store.set('midnight', S.midnight); app.dataset.h = ''; render(); return; }
     if (!e.target.dataset.dir) return;
     const files = [...e.target.files]; if (!files.length) return;
