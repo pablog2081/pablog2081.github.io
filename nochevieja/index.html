@@ -253,7 +253,7 @@
   qrimg.src = QR;
 
   // Cada versión nueva de la página arranca limpia: sin jugadores, puntajes ni rosco jugado.
-  const VERSION = '20261228141150';
+  const VERSION = '20261230083500';
   if (store.get('ver', '') !== VERSION) { ['players', 'wheel', 'si', 'me'].forEach(k => { try { localStorage.removeItem(PFX + k); } catch (e) { /* nada */ } }); store.set('ver', VERSION); }
   const S = { role: ROL_URL || store.get('role', null), files: [], M: null, steps: [], si: 0, started: false, paused: false, tok: 0, room: null,
     players: store.get('players', {}), pin: store.get('pin', String(1000 + Math.floor(Math.random() * 9000))), tm: 0, midnight: store.get('midnight', '00:00'), ensayo: false,
@@ -284,7 +284,7 @@
       if (root.includes('nochevieja')) {
         if (k === 'rosco' && isImg(f)) { const L = f.name.trim().toUpperCase().normalize('NFC')[0]; if (L) M.rosco[L] = f; continue; }
         const ch = sub ? charOf(sub) : null;
-        if (ch) { const p = M.pers[ch.k] = M.pers[ch.k] || { name: sub, k: ch.k, show: ch.n, songs: [], fotos: [] }; if (isAud(f)) p.songs.push(f); else if (isImg(f)) p.fotos.push(f); continue; }
+        if (ch) { const p = M.pers[ch.k] = M.pers[ch.k] || { name: sub, k: ch.k, show: ch.n, songs: [], fotos: [], vids: [] }; if (isVid(f)) p.vids.push(f); else if (isAud(f)) p.songs.push(f); else if (isImg(f)) p.fotos.push(f); continue; }
         if (isVid(f) && !M.video) M.video = f;
         else if (isImg(f)) { M.fotosQ[nk(sinExt(f.name))] = f; if (!/^pregunta/i.test(f.name)) M.fotosAnio.push(f); }
         else if (isAud(f) && k.startsWith('placa')) M.son = f;
@@ -295,8 +295,8 @@
       else if (k.startsWith('fondo')) { if (isImg(f)) M.fondos.push(f); }
       else if (k.startsWith('inmemori') || k.startsWith('nuestrasnavidad') || k === 'locutor') { if (isImg(f) && k.startsWith('nuestras')) M.fotosAnio.push(f); }
     }
-    for (const p of Object.values(M.pers)) { p.songs.sort(byName); p.fotos.sort(byName); }
-    M.people = Object.values(M.pers).filter(p => p.songs.length);
+    for (const p of Object.values(M.pers)) { p.songs.sort(byName); p.fotos.sort(byName); p.vids.sort(byName); }
+    M.people = Object.values(M.pers).filter(p => p.songs.length || p.vids.length);
     M.fotosAnio.sort(byName);
     return M;
   }
@@ -494,7 +494,7 @@
     let ic = '', t = '', sub = '', av = '';
     if (st.t === 'video') { ic = '😂'; t = 'Video cómico'; sub = M.video ? 'Un momento de humor…' : '(todavía falta cargar el video)'; }
     else if (st.t === 'rosco') { ic = '🔤'; t = st.v === 0 ? '¡Arranca el rosco!' : 'Vuelve el rosco'; sub = 'Letras ' + ROSCO.slice(st.from, st.to).map(x => esc(x.l)).join(' · ') + '<br>📱 Agarren el celular'; }
-    else if (st.t === 'p') { const pp = NOCHE.find(x => x.k === st.k) || {}; ic = '🎵'; t = 'La música de ' + esc(pp.n || ''); av = pp.av || ''; sub = st.falta ? `(todavía falta su carpeta "${esc(pp.n || '')}" con tema y fotos)` : 'Con sus fotos de siempre'; }
+    else if (st.t === 'p') { const pp = NOCHE.find(x => x.k === st.k) || {}; ic = '🎵'; t = 'La música de ' + esc(pp.n || ''); av = pp.av || ''; sub = st.falta ? `(todavía falta su carpeta "${esc(pp.n || '')}" con su video, o tema y fotos)` : 'Con sus fotos de siempre'; }
     else if (st.t === 'fq') { ic = '👪'; t = 'Pregunta familiar'; sub = '📱 Respondé en tu celu'; }
     else if (st.t === 'ranking') { ic = '🏆'; t = 'Los campeones del año'; sub = 'El ranking final'; }
     else if (st.t === 'espera') { ic = '🥂'; t = 'Fotos del año'; sub = 'Hasta las 12'; }
@@ -535,6 +535,17 @@
       const who = `<span>${esc(p.show)}</span>`;
       const foto = p.fotos.length ? p.fotos[Math.floor(Math.random() * p.fotos.length)] : null;
       over.innerHTML = `<div class="pres">${foto ? `<div class="pres-foto"><img src="${U(foto)}" alt=""></div>` : ''}<div class="pres-txt"><span>🎤 Con ustedes…</span><b>${esc(p.show)}</b></div></div>`;
+      if (p.vids.length) {                                   // video ya armado: se pasa entero
+        locutor('nv_' + p.k, () => {
+          over.innerHTML = ''; setCap(`${who} <span class="song">🎬 ${esc(sinExt(p.vids[0].name))}</span>`);
+          const v = document.createElement('video'); v.id = 'video'; v.src = U(p.vids[0]); v.playsInline = true;
+          show.appendChild(v); S.vid = v;
+          v.onended = () => { if (S.vid === v) { v.remove(); next(); } };
+          v.onerror = () => { v.remove(); next(); };
+          if (!S.paused) v.play().catch(() => {});
+        });
+        return;
+      }
       const tema = p.songs.slice(0, 1);
       locutor('nv_' + p.k, () => playSongs(tema, next, (f, d) => {
         over.innerHTML = ''; setCap(`${who} <span class="song">🎵 ${esc(sinExt(f.name))}</span>`);
@@ -916,7 +927,7 @@
   // Lee cuánto dura cada tema y el video para estimar el show
   function medirDuraciones(M) {
     const medir = (f, cb) => { const el = document.createElement(isVid(f) ? 'video' : 'audio'); el.preload = 'metadata'; el.onloadedmetadata = () => { cb(el.duration || 0); el.src = ''; }; el.onerror = () => cb(0); el.src = U(f); };
-    for (const p of M.people) if (p.songs[0] && p.dur == null) medir(p.songs[0], d => { p.dur = d; app.dataset.h = ''; render(); });
+    for (const p of M.people) if ((p.vids[0] || p.songs[0]) && p.dur == null) medir(p.vids[0] || p.songs[0], d => { p.dur = d; app.dataset.h = ''; render(); });
     if (M.video && M.vdur == null) medir(M.video, d => { M.vdur = d; app.dataset.h = ''; render(); });
   }
   function estimar() {
