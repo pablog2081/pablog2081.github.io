@@ -535,7 +535,7 @@
       const who = `<span>${esc(p.show)}</span>`;
       const foto = p.fotos.length ? p.fotos[Math.floor(Math.random() * p.fotos.length)] : null;
       over.innerHTML = `<div class="pres">${foto ? `<div class="pres-foto"><img src="${U(foto)}" alt=""></div>` : ''}<div class="pres-txt"><span>🎤 Con ustedes…</span><b>${esc(p.show)}</b></div></div>`;
-      if (p.vids.length) {                                   // video ya armado: se pasa entero
+      if (p.vids.length && !p.songs.length) {                // video ya armado (sin tema aparte): se pasa entero
         locutor('nv_' + p.k, () => {
           over.innerHTML = ''; setCap(`${who} <span class="song">🎬 ${esc(sinExt(p.vids[0].name))}</span>`);
           const v = document.createElement('video'); v.id = 'video'; v.src = U(p.vids[0]); v.playsInline = true;
@@ -927,7 +927,7 @@
   // Lee cuánto dura cada tema y el video para estimar el show
   function medirDuraciones(M) {
     const medir = (f, cb) => { const el = document.createElement(isVid(f) ? 'video' : 'audio'); el.preload = 'metadata'; el.onloadedmetadata = () => { cb(el.duration || 0); el.src = ''; }; el.onerror = () => cb(0); el.src = U(f); };
-    for (const p of M.people) if ((p.vids[0] || p.songs[0]) && p.dur == null) medir(p.vids[0] || p.songs[0], d => { p.dur = d; app.dataset.h = ''; render(); });
+    for (const p of M.people) if ((p.songs[0] || p.vids[0]) && p.dur == null) medir(p.songs[0] || p.vids[0], d => { p.dur = d; app.dataset.h = ''; render(); });
     if (M.video && M.vdur == null) medir(M.video, d => { M.vdur = d; app.dataset.h = ''; render(); });
   }
   function estimar() {
