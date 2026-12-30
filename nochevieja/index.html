@@ -85,6 +85,8 @@
   .stars { position: absolute; inset: 0; z-index: 1; pointer-events: none; background-image: radial-gradient(2px 2px at 20% 30%, #fff, transparent), radial-gradient(2px 2px at 70% 60%, #ffe9a8, transparent), radial-gradient(1.5px 1.5px at 40% 80%, #fff, transparent), radial-gradient(1.5px 1.5px at 85% 20%, #fff, transparent), radial-gradient(2px 2px at 10% 70%, #ffe9a8, transparent); background-size: 320px 320px; animation: twk 3s ease-in-out infinite alternate; opacity: .7; }
   @keyframes twk { to { opacity: .3; } }
   #slides img { position: absolute; left: 8%; top: 9%; width: 84%; height: 78%; object-fit: contain; opacity: 0; transition: opacity 1.4s ease; filter: drop-shadow(0 18px 40px rgba(0,0,0,.6)); z-index: 2; }
+  #slides video { position: absolute; left: 8%; top: 9%; width: 84%; height: 78%; object-fit: contain; opacity: 0; transition: opacity 1.2s ease; filter: drop-shadow(0 18px 40px rgba(0,0,0,.6)); z-index: 3; background: transparent; }
+  #slides video.on { opacity: 1; }
   #slides img.on { opacity: 1; animation: kb 12s ease-out forwards; }
   @keyframes kb { from { transform: scale(1); } to { transform: scale(1.05); } }
   #cap { position: absolute; left: 3vw; top: 4vh; z-index: 6; display: flex; align-items: center; gap: 12px; background: var(--red); color: #fff; border: 3px solid var(--gold); border-radius: 999px; padding: 10px 26px; font-family: Georgia, serif; font-size: 3.6vh; font-weight: 700; box-shadow: 0 8px 24px rgba(0,0,0,.4); max-width: 75vw; }
@@ -199,7 +201,7 @@
 <div id="app"></div>
 <div id="show" hidden>
   <div id="bg"></div><div class="stars"></div>
-  <div id="slides"><img alt=""><img alt=""></div>
+  <div id="slides"><img alt=""><img alt=""><video id="slvid" muted playsinline></video></div>
   <div id="cap"></div><div id="clock"></div>
   <div id="qrbox" hidden><img alt="Código QR" id="qrimg"><div>📱 ¡Entrá a jugar!</div></div>
   <div id="over"></div>
@@ -236,6 +238,8 @@
   const app = $('#app'), show = $('#show'), bg = $('#bg'), cap = $('#cap'), over = $('#over'), pausaEl = $('#pausa');
   const mus = $('#mus'), voz = $('#voz');
   const imgs = [...document.querySelectorAll('#slides img')];
+  const slv = document.getElementById('slvid');
+  const SLV_MAX = 15000;   // un video suelto se muestra hasta 15 s, sin sonido
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const nk = x => String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9ñ]/g, '');
   const PFX = 'nv_' + (new URLSearchParams(location.search).get('rol') || '') + (new URLSearchParams(location.search).get('id') || '') + '_';
@@ -367,12 +371,25 @@
   // ---------- fotos ----------
   const SL = { list: [], i: -1, left: 0, per: 7000, buf: 0 };
   function setBg() { const fs = S.M.fondos; bg.style.backgroundImage = fs.length ? `url("${U(fs[Math.floor(Math.random() * fs.length)])}")` : ''; }
-  function slideShow(list, per) { SL.list = list; SL.i = -1; SL.per = per || 7000; imgs.forEach(im => { im.classList.remove('on'); im.removeAttribute('src'); }); if (list.length) slideNext(); }
+  function slvStop() { slv.classList.remove('on'); slv.onended = slv.onloadedmetadata = slv.onerror = null; try { slv.pause(); } catch (e) { /* nada */ } slv.removeAttribute('src'); try { slv.load(); } catch (e) { /* nada */ } }
+  function slideShow(list, per) { SL.list = list; SL.i = -1; SL.per = per || 7000; slvStop(); imgs.forEach(im => { im.classList.remove('on'); im.removeAttribute('src'); }); if (list.length) slideNext(); }
   function slideNext() {
     if (!SL.list.length) return;
     SL.i = (SL.i + 1) % SL.list.length;
+    const f = SL.list[SL.i];
+    if (isVid(f)) {                                   // video suelto: sin audio, entre las fotos
+      imgs.forEach(im => im.classList.remove('on'));
+      slvStop(); slv.muted = true; slv.volume = 0; slv.src = U(f); slv.classList.add('on');
+      SL.left = SLV_MAX;
+      slv.onloadedmetadata = () => { SL.left = Math.min(SLV_MAX, (slv.duration || 15) * 1000); };
+      slv.onended = () => { if (SL.list[SL.i] === f) slideNext(); };
+      slv.onerror = () => { if (SL.list[SL.i] === f) slideNext(); };
+      if (!S.paused) slv.play().catch(() => {});
+      return;
+    }
+    if (slv.classList.contains('on')) slvStop();
     const cur = imgs[SL.buf], nxt = imgs[1 - SL.buf];
-    nxt.src = U(SL.list[SL.i]); nxt.classList.remove('on'); void nxt.offsetWidth; nxt.classList.add('on'); cur.classList.remove('on');
+    nxt.src = U(f); nxt.classList.remove('on'); void nxt.offsetWidth; nxt.classList.add('on'); cur.classList.remove('on');
     SL.buf = 1 - SL.buf; SL.left = SL.per;
   }
   const setCap = h => { cap.innerHTML = h || ''; };
@@ -476,7 +493,7 @@
   // ---------- el show ----------
   function clearStage() {
     S.tok++; waits.length = 0; stopAudio();
-    SL.list = []; imgs.forEach(im => im.classList.remove('on'));
+    SL.list = []; slvStop(); imgs.forEach(im => im.classList.remove('on'));
     setCap(''); over.innerHTML = ''; G.on = false;
   }
   function go(i) {
@@ -549,7 +566,8 @@
       const tema = p.songs.slice(0, 1);
       locutor('nv_' + p.k, () => playSongs(tema, next, (f, d) => {
         over.innerHTML = ''; setCap(`${who} <span class="song">🎵 ${esc(sinExt(f.name))}</span>`);
-        slideShow(p.fotos, Math.max(4000, Math.min(15000, d * 1000 / Math.max(1, p.fotos.length))));
+        const mix = p.fotos.concat(p.vids).sort(byName);   // fotos y videos en orden de fecha
+        slideShow(mix, Math.max(4000, Math.min(15000, (d * 1000 - p.vids.length * 12000) / Math.max(1, p.fotos.length))));
       }));
       return;
     }
@@ -698,8 +716,8 @@
   }
 
   // ---------- control ----------
-  function pause() { if (S.paused || S.final) return; S.paused = true; mus.pause(); voz.pause(); if (S.vid) S.vid.pause(); pausaEl.hidden = false; publish(); }
-  function resume() { if (!S.paused) return; S.paused = false; pausaEl.hidden = true; if (S.vozOn) voz.play().catch(() => {}); else if (S.musOn) mus.play().catch(() => {}); if (S.vid && document.contains(S.vid)) S.vid.play().catch(() => {}); lastT = performance.now(); publish(); }
+  function pause() { if (S.paused || S.final) return; S.paused = true; mus.pause(); voz.pause(); if (S.vid) S.vid.pause(); if (slv.classList.contains('on')) slv.pause(); pausaEl.hidden = false; publish(); }
+  function resume() { if (!S.paused) return; S.paused = false; pausaEl.hidden = true; if (S.vozOn) voz.play().catch(() => {}); else if (S.musOn) mus.play().catch(() => {}); if (S.vid && document.contains(S.vid)) S.vid.play().catch(() => {}); if (slv.classList.contains('on')) slv.play().catch(() => {}); lastT = performance.now(); publish(); }
   function command(cmd, arg) {
     if (cmd === 'reiniciar') { if (S.M) { S.si = 0; store.set('si', 0); start(0, S.ensayo); } return; }
     if (cmd === 'sp_play') { spot.play(); S.spSonando = true; return; }
