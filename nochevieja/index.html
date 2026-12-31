@@ -291,6 +291,8 @@
       const sub = parts.length > 2 ? parts[1] : '', k = nk(sub);
       if (root.includes('nochevieja')) {
         if (k === 'rosco' && isImg(f)) { const L = f.name.trim().toUpperCase().normalize('NFC')[0]; if (L) M.rosco[L] = f; continue; }
+        if (k === 'resto' && isImg(f)) { M.fotosAnio.push(f); continue; }                       // más fotos para el cierre
+        if (k.includes('comic')) { const c = M.com = M.com || { songs: [], fotos: [], vids: [] }; if (isVid(f)) c.vids.push(f); else if (isAud(f)) c.songs.push(f); else if (isImg(f)) c.fotos.push(f); continue; }
         const ch = sub ? charOf(sub) : null;
         if (ch) { const p = M.pers[ch.k] = M.pers[ch.k] || { name: sub, k: ch.k, show: ch.n, songs: [], fotos: [], vids: [] }; if (isVid(f)) p.vids.push(f); else if (isAud(f)) p.songs.push(f); else if (isImg(f)) p.fotos.push(f); continue; }
         if (isVid(f) && !M.video) M.video = f;
@@ -303,7 +305,9 @@
       else if (k.startsWith('fondo')) { if (isImg(f)) M.fondos.push(f); }
       else if (k.startsWith('inmemori') || k.startsWith('nuestrasnavidad') || k === 'locutor') { if (isImg(f) && k.startsWith('nuestras')) M.fotosAnio.push(f); }
     }
-    for (const p of Object.values(M.pers)) { p.songs.sort(byName); p.fotos.sort(byName); p.vids.sort(byName); }
+    for (const p of Object.values(M.pers).concat(M.com ? [M.com] : [])) { p.songs.sort(byName); p.fotos.sort(byName); p.vids.sort(byName); }
+    if (M.com && !M.com.songs.length && M.com.vids.length && !M.video) M.video = M.com.vids[0];   // solo videos: se pasan enteros
+    M.hayComico = !!(M.video || (M.com && M.com.songs.length));
     M.people = Object.values(M.pers).filter(p => p.songs.length || p.vids.length);
     M.fotosAnio.sort(byName);
     return M;
@@ -357,6 +361,17 @@
     if (!LOC.includes(key)) { done(); return; }
     voz.onended = done; voz.onerror = done; voz.src = 'locutor/' + key + '.mp3'; voz.volume = 1; S.vozOn = true;
     if (!S.paused) voz.play().catch(done);
+  }
+  // Temas seguidos con fotos y videitos (sin sonido) pasando durante todos los temas
+  function montaje(p, who, onEnd) {
+    let primero = true;
+    playSongs(p.songs, onEnd, (f, d) => {
+      over.innerHTML = ''; setCap(`${who} <span class="song">🎵 ${esc(sinExt(f.name))}</span>`);
+      if (!primero) return; primero = false;
+      const tot = p.dur || d * p.songs.length;
+      const mix = p.fotos.concat(p.vids).sort(byName);      // fotos y videos en orden de fecha
+      slideShow(mix, Math.max(4000, Math.min(15000, (tot * 1000 - p.vids.length * 12000) / Math.max(1, p.fotos.length))));
+    });
   }
   function playSongs(list, onEnd, onSong) {
     const tok = S.tok; let i = 0;
@@ -513,7 +528,7 @@
   function placaHTML(st) {
     const M = S.M;
     let ic = '', t = '', sub = '', av = '';
-    if (st.t === 'video') { ic = '😂'; t = 'Video cómico'; sub = M.video ? 'Un momento de humor…' : '(todavía falta cargar el video)'; }
+    if (st.t === 'video') { ic = '😂'; t = 'Video cómico'; sub = M.hayComico ? 'Un momento de humor…' : '(todavía falta cargar el video)'; }
     else if (st.t === 'rosco') { ic = '🔤'; t = st.v === 0 ? '¡Arranca el rosco!' : 'Vuelve el rosco'; sub = 'Letras ' + ROSCO.slice(st.from, st.to).map(x => esc(x.l)).join(' · ') + '<br>📱 Agarren el celular'; }
     else if (st.t === 'p') { const pp = NOCHE.find(x => x.k === st.k) || {}; ic = '🎵'; t = 'La música de ' + esc(pp.n || ''); av = pp.av || ''; sub = st.falta ? `(todavía falta su carpeta "${esc(pp.n || '')}" con su video, o tema y fotos)` : 'Con sus fotos de siempre'; }
     else if (st.t === 'fq') { ic = '👪'; t = 'Pregunta familiar'; sub = '📱 Respondé en tu celu'; }
@@ -531,7 +546,7 @@
       tone(660, .15, 'triangle', 0, .12); tone(990, .25, 'triangle', .12, .12);
       wait(5000, () => {
         st.placaDone = true;
-        const falta = (st.t === 'video' && !M.video) || (st.t === 'p' && st.falta);
+        const falta = (st.t === 'video' && !M.hayComico) || (st.t === 'p' && st.falta);
         if (falta) next(); else runStep(st);
       });
       return;
@@ -567,12 +582,11 @@
         });
         return;
       }
-      const tema = p.songs.slice(0, 1);
-      locutor('nv_' + p.k, () => playSongs(tema, next, (f, d) => {
-        over.innerHTML = ''; setCap(`${who} <span class="song">🎵 ${esc(sinExt(f.name))}</span>`);
-        const mix = p.fotos.concat(p.vids).sort(byName);   // fotos y videos en orden de fecha
-        slideShow(mix, Math.max(4000, Math.min(15000, (d * 1000 - p.vids.length * 12000) / Math.max(1, p.fotos.length))));
-      }));
+      locutor('nv_' + p.k, () => montaje(p, who, next));
+      return;
+    }
+    if (st.t === 'video' && M.com && M.com.songs.length) {     // montaje cómico: temas + fotos + videitos sin sonido
+      locutor('nv_comico', () => montaje(M.com, '<span>😂 Momento de humor</span>', next));
       return;
     }
     if (st.t === 'video') {
@@ -949,7 +963,7 @@
     return `${header('Preparación de la tele')}
       <div class="card"><h2>1 · Cargá las carpetas</h2>
         <div class="row"><label class="btn gold file">📂 "juego navideño"<input type="file" data-dir="1" webkitdirectory directory multiple></label><label class="btn gold file">📂 "juego nochevieja"<input type="file" data-dir="1" webkitdirectory directory multiple></label></div>
-        ${M ? `<p class="small ok">✔ ${M.people.length} de ${NOCHE.length} personajes con tema: ${M.people.map(p => esc(p.show)).join(', ') || '—'} · video cómico: ${M.video ? '✔ ' + esc(M.video.name) : '<span class="bad">falta (ponelo en "juego nochevieja")</span>'} · ${M.fotosAnio.length} fotos para el cierre · placa ${M.logo ? '✔' : '—'} / música ${M.son ? '✔' : '—'} · fotos del rosco: ${Object.keys(M.rosco).length ? Object.keys(M.rosco).sort().join(' ') : '—'}</p>` : '<p class="small muted">Hay que elegirlas cada vez que abrís la página en esta compu.</p>'}
+        ${M ? `<p class="small ok">✔ ${M.people.length} de ${NOCHE.length} personajes con tema: ${M.people.map(p => esc(p.show)).join(', ') || '—'} · momento cómico: ${M.com && M.com.songs.length ? `✔ ${M.com.songs.length} tema${M.com.songs.length > 1 ? 's' : ''}, ${M.com.fotos.length} fotos y ${M.com.vids.length} videos` : M.video ? '✔ ' + esc(M.video.name) : '<span class="bad">falta (carpeta "video comico")</span>'} · ${M.fotosAnio.length} fotos para el cierre · placa ${M.logo ? '✔' : '—'} / música ${M.son ? '✔' : '—'} · fotos del rosco: ${Object.keys(M.rosco).length ? Object.keys(M.rosco).sort().join(' ') : '—'}</p>` : '<p class="small muted">Hay que elegirlas cada vez que abrís la página en esta compu.</p>'}
         <p class="small">Rosco: <b>${ROSCO.length}</b> letras · Preguntas familiares: <b>${FAMILIA_Q.length}</b> · Conexión: ${NET.ok ? '<span class="ok">✔ lista para los celulares</span>' : '<span class="bad">📡 conectando…</span>'}</p>
         ${!M ? '<button class="btn sec" data-act="sinCarpetas">🧪 Probar sin carpetas (solo rosco y preguntas)</button>' : ''}</div>
       <div class="card"><h2>2 · Medianoche y control</h2>
@@ -978,14 +992,16 @@
   // Lee cuánto dura cada tema y el video para estimar el show
   function medirDuraciones(M) {
     const medir = (f, cb) => { const el = document.createElement(isVid(f) ? 'video' : 'audio'); el.preload = 'metadata'; el.onloadedmetadata = () => { cb(el.duration || 0); el.src = ''; }; el.onerror = () => cb(0); el.src = U(f); };
-    for (const p of M.people) if ((p.songs[0] || p.vids[0]) && p.dur == null) medir(p.songs[0] || p.vids[0], d => { p.dur = d; app.dataset.h = ''; render(); });
+    const sumar = (p, list) => { if (p.dur != null || !list.length) return; let n = list.length, tot = 0; for (const f of list) medir(f, d => { tot += d; if (--n === 0) { p.dur = tot; app.dataset.h = ''; render(); } }); };
+    for (const p of M.people) sumar(p, p.songs.length ? p.songs : p.vids.slice(0, 1));
+    if (M.com) sumar(M.com, M.com.songs);
     if (M.video && M.vdur == null) medir(M.video, d => { M.vdur = d; app.dataset.h = ''; render(); });
   }
   function estimar() {
     const M = S.M; if (!M) return null;
     const VOZ = 7, PLACA = 5, RANK = 9;
     let t = 8 + 27 + 4;                                                     // presentación
-    t += PLACA + VOZ + (M.video ? (M.vdur || 180) : 0);                    // video cómico
+    t += PLACA + VOZ + (M.com && M.com.songs.length ? (M.com.dur || 200 * M.com.songs.length) : M.video ? (M.vdur || 180) : 0);   // momento cómico
     const tandas = S.steps.filter(x => x.t === 'rosco').length;
     t += tandas * (PLACA + VOZ + 1) + Math.max(0, tandas - 1) * RANK;       // placas, locutor y "así vienen"
     t += ROSCO.length * (S.rsecs * 0.85 + REVSECS + 0.5);                  // letras (casi siempre responden antes del final)
