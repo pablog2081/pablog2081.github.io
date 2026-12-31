@@ -344,7 +344,7 @@
     if (SL.list.length > 1) { SL.left -= dt; if (SL.left <= 0) slideNext(); }
     if (G.on && !G.rev) { G.left -= dt; gameTick(); if (G.left <= 0 || allAnswered()) revealGame(); }
   }, 200);
-  setInterval(() => { const c = $('#clock'); if (c && S.started) c.textContent = '🕙 ' + hhmm(); const e = $('#espLeft'); if (e) e.textContent = fmtLeft(S.tm - Date.now()); }, 1000);
+  setInterval(() => { const c = $('#clock'); if (c && (S.started || S.pre)) c.textContent = '🕙 ' + hhmm() + '  ·  🎛️ código ' + S.pin; const e = $('#espLeft'); if (e) e.textContent = fmtLeft(S.tm - Date.now()); }, 1000);
 
   // ---------- sonido ----------
   function ac() { try { if (!S.ac) S.ac = new (window.AudioContext || window.webkitAudioContext)(); return S.ac; } catch (e) { return null; } }
@@ -804,7 +804,7 @@
   function netStatus(ok) { NET.ok = ok; render(); }
   function onActMsg(d, from) {
     if (S.role !== 'tv' || !d) return;
-    if (d.k === 'remote') { if (String(d.pin) === S.pin) { command(String(d.cmd || ''), d.arg); NET.sendSt({ k: 'ack', cmd: String(d.cmd || ''), at: Date.now() }); publish(); } else NET.sendSt({ k: 'pinbad' }); return; }
+    if (d.k === 'remote') { if (String(d.pin) === S.pin) { command(String(d.cmd || ''), d.arg); NET.sendSt({ k: 'ack', cmd: String(d.cmd || ''), at: Date.now() }); publish(); } else (NET.sendTo || NET.sendSt)({ k: 'pinbad' }, from); return; }
     if (d.k === 'join' && typeof d.tok === 'string' && d.tok.length < 40) {
       const name = String(d.name || '').trim().slice(0, 24); if (!name) return;
       const av = CHARS.some(c => c.id === d.av) ? d.av : '';
@@ -820,7 +820,7 @@
   function onStMsg(d) {
     if (!d || S.role === 'tv') return;
     if (d.k === 'tv') { S.tv = d; S.tvAt = Date.now(); render(); }
-    if (d.k === 'pinbad' && S.role === 'remote') { S.pinBad = true; render(); }
+    if (d.k === 'pinbad' && S.role === 'remote' && S.sent && Date.now() - S.sent.at < 8000) { S.pinBad = true; S.remPin = ''; store.set('rempin', ''); S.sent = null; app.dataset.h = ''; render(); }
     if (d.k === 'ack' && S.role === 'remote') { S.ack = { cmd: d.cmd, at: Date.now() }; S.pinBad = false; render(); }
     if (d.k === 'joinbad' && S.role === 'player' && S.me && d.tok === S.me.tok) { S.me = null; store.set('me', null); S.joinErr = 'Ese personaje ya lo eligió otro celular. Elegí otro.'; render(); }
     if (d.k === 'tv' && S.role === 'player' && S.me && d.pl && !d.pl.some(p => p.tok === S.me.tok) && Date.now() - (S.rejoinAt || 0) > 4000) { S.rejoinAt = Date.now(); emitAct({ k: 'join', tok: S.me.tok, name: S.me.name, av: S.me.av || '' }); }
@@ -854,6 +854,7 @@
     p.on('disconnected', () => { try { p.reconnect(); } catch (e) { /* nada */ } });
     p.on('error', e => { if (e.type === 'unavailable-id') { netStatus(false); p.destroy(); setTimeout(hostPeer, 4000); } else if (e.type === 'network' || e.type === 'server-error') { netStatus(false); setTimeout(() => { try { p.reconnect(); } catch (x) { /* nada */ } }, 3000); } });
     NET.sendSt = d => { for (const c of NET.conns) if (c.open) { try { c.send(d); } catch (e) { /* nada */ } } };
+    NET.sendTo = (d, peer) => { for (const c of NET.conns) if (c.open && c.peer === peer) { try { c.send(d); } catch (e) { /* nada */ } } };
   }
   function clientPeer() {
     const p = POPTS ? new Peer(POPTS) : new Peer(); NET.peer = p;
@@ -956,7 +957,7 @@
     return '';
   }
   function remoteView() {
-    if (!S.remPin) return `${header('Control remoto')}<div class="card"><h2>Código de la tele</h2><p class="small">Lo ves en la pantalla de preparación de la tele.</p>
+    if (!S.remPin) return `${header('Control remoto')}<div class="card"><h2>Código de la tele</h2>${S.pinBad ? '<p class="small bad" style="font-size:1rem">⚠️ El código que tenías no era el de la tele. Escribí el que se ve ahora.</p>' : ''}<p class="small">Lo ves en la tele: en la pantalla de preparación o abajo a la izquierda, al lado de la hora (🎛️ código).</p>
       <form id="fpin" class="row" style="flex-wrap:nowrap"><input type="text" inputmode="numeric" id="pinin" maxlength="4" placeholder="1234"><button class="btn gold">Listo</button></form></div><button class="link" data-act="role0">Volver</button>`;
     const tv = tvLive();
     const cur = tv && tv.steps ? tv.steps[tv.si] : '';
