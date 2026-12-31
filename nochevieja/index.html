@@ -236,6 +236,7 @@
   const EN_CLAUDE = /claude/.test(location.hostname);
   const DEMO = URLQ.has('demo') || (EN_CLAUDE && !URLQ.has('rol'));
   const BC = URLQ.has('bc') || EN_CLAUDE;
+  const POPTS = URLQ.get('peerhost') ? { host: URLQ.get('peerhost'), port: Number(URLQ.get('peerport')) || 9000, path: '/', secure: false } : undefined;   // solo para pruebas
   const ROOMID = 'grosselli-dupont-nochevieja-2026';
   const ROL_URL = { tele: 'tv', jugar: 'player', control: 'remote' }[URLQ.get('rol') || ''] || (URLQ.has('jugar') ? 'player' : URLQ.has('tele') || URLQ.get('state') === 'tele' ? 'tv' : URLQ.has('control') ? 'remote' : '');
   const $ = s => document.querySelector(s);
@@ -261,7 +262,7 @@
   qrimg.src = QR;
 
   // Cada versión nueva de la página arranca limpia: sin jugadores, puntajes ni rosco jugado.
-  const VERSION = '20261231133500';
+  const VERSION = '20261231155500';
   if (store.get('ver', '') !== VERSION) { ['players', 'wheel', 'si', 'me'].forEach(k => { try { localStorage.removeItem(PFX + k); } catch (e) { /* nada */ } }); store.set('ver', VERSION); }
   const S = { role: ROL_URL || store.get('role', null), files: [], M: null, steps: [], si: 0, started: false, paused: false, tok: 0, room: null,
     players: store.get('players', {}), pin: store.get('pin', String(1000 + Math.floor(Math.random() * 9000))), tm: 0, midnight: store.get('midnight', '00:00'), ensayo: false,
@@ -771,7 +772,7 @@
     if (cmd === 'sp_pause') { spot.pause(); S.spSonando = false; return; }
     if (cmd === 'sp_next') { spot.next(); return; }
     if (cmd === 'sp_list') { spot.playlist(); S.spSonando = true; return; }
-    if (cmd === 'empezar') { if (S.M && !S.started) start(0, false); return; }
+    if (cmd === 'empezar' || (cmd === 'next' && S.pre)) { if (S.M && !S.started) start(0, false); return; }
     if (!S.started || S.final) return;
     if (cmd === 'pause') pause();
     else if (cmd === 'resume') resume();
@@ -803,14 +804,16 @@
   function netStatus(ok) { NET.ok = ok; render(); }
   function onActMsg(d, from) {
     if (S.role !== 'tv' || !d) return;
-    if (d.k === 'remote') { if (String(d.pin) === S.pin) command(String(d.cmd || ''), d.arg); else NET.sendSt({ k: 'pinbad' }); return; }
+    if (d.k === 'remote') { if (String(d.pin) === S.pin) { command(String(d.cmd || ''), d.arg); NET.sendSt({ k: 'ack', cmd: String(d.cmd || ''), at: Date.now() }); publish(); } else NET.sendSt({ k: 'pinbad' }); return; }
     if (d.k === 'join' && typeof d.tok === 'string' && d.tok.length < 40) {
       const name = String(d.name || '').trim().slice(0, 24); if (!name) return;
       const av = CHARS.some(c => c.id === d.av) ? d.av : '';
-      if (av && Object.entries(S.players).some(([t, o]) => t !== d.tok && o.av === av && o.on)) return;   // personaje ocupado
+      if (av && Object.entries(S.players).some(([t, o]) => t !== d.tok && o.av === av && o.on && conectado(o.peer))) { NET.sendSt({ k: 'joinbad', tok: d.tok }); return; }   // personaje ocupado por otro celu conectado
+      for (const [t, o] of Object.entries(S.players)) if (t !== d.tok && av && o.av === av) delete S.players[t];   // el mismo personaje desde otro celu: queda el nuevo
       const p = S.players[d.tok] = S.players[d.tok] || { name, pts: 0, rosco: {} };
       p.name = name; p.av = av; p.on = true; p.peer = from; savePlayers(); publish(); render(); return;
     }
+    if (d.k === 'ans' && !S.players[d.tok] && d.name) { const av = CHARS.some(c => c.id === d.av) ? d.av : ''; S.players[d.tok] = { name: String(d.name).slice(0, 24), av, pts: 0, rosco: {}, on: true, peer: from }; savePlayers(); }
     if (d.k === 'ans' && S.players[d.tok]) { onAnswer(d.tok, d.v); return; }
     if (d.k === 'hello') publish();
   }
@@ -818,7 +821,11 @@
     if (!d || S.role === 'tv') return;
     if (d.k === 'tv') { S.tv = d; S.tvAt = Date.now(); render(); }
     if (d.k === 'pinbad' && S.role === 'remote') { S.pinBad = true; render(); }
+    if (d.k === 'ack' && S.role === 'remote') { S.ack = { cmd: d.cmd, at: Date.now() }; S.pinBad = false; render(); }
+    if (d.k === 'joinbad' && S.role === 'player' && S.me && d.tok === S.me.tok) { S.me = null; store.set('me', null); S.joinErr = 'Ese personaje ya lo eligió otro celular. Elegí otro.'; render(); }
+    if (d.k === 'tv' && S.role === 'player' && S.me && d.pl && !d.pl.some(p => p.tok === S.me.tok) && Date.now() - (S.rejoinAt || 0) > 4000) { S.rejoinAt = Date.now(); emitAct({ k: 'join', tok: S.me.tok, name: S.me.name, av: S.me.av || '' }); }
   }
+  function conectado(peer) { if (BC || !NET.conns) return true; for (const c of NET.conns) if (c.peer === peer && c.open) return true; return false; }
   function hello() { emitAct({ k: 'hello' }); if (S.role === 'player' && S.me) emitAct({ k: 'join', tok: S.me.tok, name: S.me.name, av: S.me.av || '' }); }
   function netInit() {
     if (NET.started || !S.role) return; NET.started = true;
@@ -830,13 +837,13 @@
       netStatus(true); hello(); return;
     }
     const sc = document.createElement('script');
-    sc.src = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';
+    sc.src = POPTS ? 'peerjs.min.js' : 'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';
     sc.onload = () => (S.role === 'tv' ? hostPeer() : clientPeer());
     sc.onerror = () => netStatus(false);
     document.head.appendChild(sc);
   }
   function hostPeer() {
-    const p = new Peer(ROOMID); NET.conns = new Set(); NET.peer = p;
+    const p = new Peer(ROOMID, POPTS); NET.conns = new Set(); NET.peer = p;
     p.on('open', () => netStatus(true));
     p.on('connection', c => {
       c.on('open', () => { NET.conns.add(c); publish(); });
@@ -849,7 +856,7 @@
     NET.sendSt = d => { for (const c of NET.conns) if (c.open) { try { c.send(d); } catch (e) { /* nada */ } } };
   }
   function clientPeer() {
-    const p = new Peer(); NET.peer = p;
+    const p = POPTS ? new Peer(POPTS) : new Peer(); NET.peer = p;
     const connect = () => {
       if (NET.c && NET.c.open) return;
       const c = p.connect(ROOMID, { reliable: true });
@@ -867,7 +874,7 @@
   function publish() {
     if (S.role !== 'tv') return;
     const st = S.steps[S.si] || {};
-    const g = G.on ? { kind: G.kind, rev: G.rev, left: Math.max(0, G.left), total: G.total,
+    const g = G.on ? { id: G.startAt, kind: G.kind, rev: G.rev, left: Math.max(0, G.left), total: G.total,
       l: G.kind === 'rosco' ? G.item.l : '', modo: G.kind === 'rosco' ? G.item.modo : '', def: G.kind === 'rosco' ? G.item.def : G.item.pregunta,
       opciones: G.opts, r: G.rev ? G.right : '', ans: Object.keys(G.ans), res: G.rev ? G.res : null } : null;
     const pl = Object.entries(S.players).map(([tok, p]) => ({ tok, name: p.name, av: p.av || '', pts: p.pts || 0, rosco: p.rosco || {} }));
@@ -888,6 +895,7 @@
     } else if (S.role === 'player') h = playerView();
     else if (S.role === 'remote') h = remoteView();
     else h = tvSetup();
+    if (app.dataset.h !== h && S.role !== 'tv' && Date.now() - (S.press || 0) < 700) { clearTimeout(S.rT); S.rT = setTimeout(render, 750); updTimer(); return; }
     if (app.dataset.h !== h) {
       const a = document.activeElement, keepId = a && a.id, val = a && a.value, sel = a && a.selectionStart;
       app.dataset.h = h; app.innerHTML = h;
@@ -905,7 +913,7 @@
   function playerView() {
     if (!S.me) {
       const taken = new Set(((tvLive() || {}).pl || []).map(p => p.av).filter(Boolean));
-      return `${header('¿Quién sos?')}<div class="card"><h2>Elegí tu personaje</h2><div class="chars">${CHARS.map(c => `<button data-act="pick" data-v="${esc(c.id)}" class="${taken.has(c.id) ? 'taken' : ''}" ${taken.has(c.id) ? 'disabled' : ''}><img src="personajes/${esc(c.id)}.jpg" alt=""><span>${esc(c.nombre)}</span></button>`).join('')}</div>
+      return `${header('¿Quién sos?')}<div class="card"><h2>Elegí tu personaje</h2>${S.joinErr ? `<p class="small bad">${esc(S.joinErr)}</p>` : ''}<div class="chars">${CHARS.map(c => `<button data-act="pick" data-v="${esc(c.id)}" class="${taken.has(c.id) ? 'taken' : ''}" ${taken.has(c.id) ? 'disabled' : ''}><img src="personajes/${esc(c.id)}.jpg" alt=""><span>${esc(c.nombre)}</span></button>`).join('')}</div>
         <p class="small muted" style="margin:12px 0 6px">¿No estás en la lista? Escribí tu nombre:</p>
         <div class="row" style="flex-wrap:nowrap"><input type="text" id="otro" maxlength="20" placeholder="Tu nombre" autocomplete="off"><button class="btn gold" data-act="pickOtro">Entrar</button></div></div>
         <button class="link" data-act="role0">Volver</button>`;
@@ -923,7 +931,7 @@
       const msg = !tv.started ? '¡Ya estás anotado! Esperá que arranque el show 🎉' : tv.cur === 'ranking' ? '🏆 ¡Mirá el ranking en la tele!' : tv.cur === 'espera' ? '🥂 ¡Ya casi! Mirá la tele' : 'Mirá la tele 📺<br><span class="small muted">Cuando venga el rosco o una pregunta, acá vas a poder responder.</span>';
       return `<div class="me">${bar}<div class="card wait"><div class="ic">🎶</div>${msg}</div>${mini}</div>`;
     }
-    const myAns = S.myAns[(g.l || g.def) + '|' + tv.si];
+    const myAns = S.myAns[g.id || ((g.l || g.def) + '|' + tv.si)];
     const answered = g.ans.includes(S.me.tok) || myAns != null;
     if (g.rev) {
       const pts = g.res ? g.res[S.me.tok] : undefined;
@@ -939,6 +947,14 @@
     }
     return `<div class="me">${bar}<div class="card"><div class="modo">👪 Pregunta familiar</div><div class="def">${esc(g.def)}</div></div>${timer}${botones}</div>`;
   }
+  const CMD_TXT = { pause: '⏸ Pausa', resume: '▶ Seguir', next: '⏭ Adelantar', prev: '⏮ Atrás', restart: '↺ Repetir', goto: 'Ir a…', reiniciar: '🔄 Reiniciar todo', empezar: '▶ Empezar', sp_play: 'Spotify ▶', sp_pause: 'Spotify ⏸', sp_next: 'Spotify ⏭', sp_list: 'Playlist' };
+  function remAviso() {
+    const now = Date.now();
+    if (S.ack && S.sent && S.ack.at >= S.sent.at - 500 && now - S.ack.at < 3500) return `<div class="card" style="border-color:#5c5;color:#9f9;padding:8px 12px">✔ La tele recibió: <b>${CMD_TXT[S.ack.cmd] || esc(S.ack.cmd)}</b></div>`;
+    if (S.sent && (!S.ack || S.ack.at < S.sent.at - 500) && now - S.sent.at > 3000 && now - S.sent.at < 12000) return `<div class="card bad" style="padding:8px 12px">⚠️ La tele no respondió a <b>${CMD_TXT[S.sent.cmd] || esc(S.sent.cmd)}</b>. Fijate que la tele esté abierta (sin minimizar) y con internet, y probá de nuevo.</div>`;
+    if (S.sent && now - S.sent.at <= 3000 && (!S.ack || S.ack.at < S.sent.at - 500)) return `<div class="card" style="padding:8px 12px">⏳ Enviando ${CMD_TXT[S.sent.cmd] || esc(S.sent.cmd)}…</div>`;
+    return '';
+  }
   function remoteView() {
     if (!S.remPin) return `${header('Control remoto')}<div class="card"><h2>Código de la tele</h2><p class="small">Lo ves en la pantalla de preparación de la tele.</p>
       <form id="fpin" class="row" style="flex-wrap:nowrap"><input type="text" inputmode="numeric" id="pinin" maxlength="4" placeholder="1234"><button class="btn gold">Listo</button></form></div><button class="link" data-act="role0">Volver</button>`;
@@ -947,6 +963,7 @@
     const g = tv && tv.g;
     return `<img src="escudo.png" alt="" class="crest" style="width:64px"><div class="me">
       ${S.pinBad ? '<div class="card bad">El código no coincide. <button class="link" data-act="pin0">Cambiarlo</button></div>' : ''}
+      ${remAviso()}
       <div class="card now">${!NET.ok ? '📡 Conectando…' : !tv ? '⏳ Buscando la tele…' : !tv.started ? (tv.auto ? `⏰ El show arranca solo a las <b>${hhmm(tv.auto)}</b> · ${tv.pl.length} jugadores anotados<br><span class="small">Mientras tanto suena la playlist</span>` : `📺 Tele lista · ${tv.pl.length} jugadores anotados<br><span class="small">Tocá ▶ PLAY en la compu</span>`) : tv.final ? (tv.final === 'feliz' ? '🎆 ¡Feliz Año Nuevo!' : '⏳ Cuenta regresiva') : `${tv.paused ? '⏸ En pausa' : '▶ Ahora'}<b>${esc(cur)}</b>${g ? `<span class="small">${g.kind === 'rosco' ? 'Letra ' + esc(g.l) : 'Pregunta'} · ${g.ans.length}/${tv.pl.length} respondieron ${g.rev ? '· ✅ respuesta a la vista' : '· ⏭ muestra la respuesta'}</span>` : ''}`}</div>
       <div class="rbtns"><button class="btn sec" data-r="prev">⏮</button>${tv && tv.paused ? '<button class="btn gold" data-r="resume">▶</button>' : '<button class="btn gold" data-r="pause">⏸</button>'}<button class="btn sec" data-r="next">⏭</button></div>
       <div class="row"><button class="btn sec" data-r="restart">↺ Repetir este bloque</button>${tv && !tv.started ? '<button class="btn gold" data-r="empezar">▶ Empezar el show</button>' : ''}<button class="btn sec" data-r2="reiniciar">🔄 Reiniciar todo</button></div>
@@ -1027,6 +1044,7 @@
   }
   function atTime(hm) { const [h, m] = String(hm || '00:00').split(':').map(Number); const d = new Date(); d.setHours(h || 0, m || 0, 0, 0); if (d.getTime() < Date.now() - 60000) d.setDate(d.getDate() + 1); return d.getTime(); }
 
+  app.addEventListener('pointerdown', () => { S.press = Date.now(); });
   app.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
     const act = b.dataset.act, r = b.dataset.r;
@@ -1036,15 +1054,15 @@
       const ch = act === 'pick' ? CHARS.find(c => c.id === b.dataset.v) : null;
       const name = ch ? ch.nombre : ($('#otro').value || '').trim();
       if (!name) return;
-      S.me = { name, av: ch ? ch.id : '', tok: Math.random().toString(36).slice(2, 12) }; store.set('me', S.me);
+      S.me = { name, av: ch ? ch.id : '', tok: Math.random().toString(36).slice(2, 12) }; store.set('me', S.me); S.joinErr = '';
       emitAct({ k: 'join', tok: S.me.tok, name, av: S.me.av });
       render(); return;
     }
     if (act === 'salir') { S.me = null; store.set('me', null); render(); return; }
     if (act === 'opt') {
       const tv = tvLive(); if (!tv || !tv.g) return;
-      S.myAns[(tv.g.l || tv.g.def) + '|' + tv.si] = b.dataset.v;
-      emitAct({ k: 'ans', tok: S.me.tok, v: b.dataset.v });
+      S.myAns[tv.g.id || ((tv.g.l || tv.g.def) + '|' + tv.si)] = b.dataset.v;
+      emitAct({ k: 'ans', tok: S.me.tok, v: b.dataset.v, name: S.me.name, av: S.me.av || '' });
       render(); return;
     }
     if (act === 'pin0') { S.remPin = ''; S.pinBad = false; store.set('rempin', ''); render(); return; }
@@ -1058,9 +1076,11 @@
     if (act === 'sinCarpetas') { S.M = { pers: {}, people: [], fondos: [], fotosAnio: [], fotosQ: {}, rosco: {}, logo: null, son: null, video: null }; S.steps = buildSteps(S.M); app.dataset.h = ''; render(); return; }
     if (b.dataset.r2 === 'reiniciar') {
       if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = '¿Seguro? Tocá de nuevo: vuelve al principio y borra los puntos'; setTimeout(() => { b.dataset.sure = ''; app.dataset.h = ''; render(); }, 5000); return; }
+      S.sent = { cmd: 'reiniciar', at: Date.now() }; S.press = 0;
       emitAct({ k: 'remote', pin: S.remPin, cmd: 'reiniciar' }); app.dataset.h = ''; render(); return;
     }
     if (r) {
+      S.sent = { cmd: r, at: Date.now() }; S.press = 0;
       emitAct({ k: 'remote', pin: S.remPin, cmd: r, arg: b.dataset.i });
       if (S.tv) { if (r === 'pause') S.tv.paused = true; if (r === 'resume') S.tv.paused = false; if (r === 'goto') S.tv.si = Number(b.dataset.i); app.dataset.h = ''; render(); }
     }
@@ -1071,7 +1091,7 @@
     if (e.target.id === 'fr') {
       const v = ($('#rr').value || '').trim(); if (!v) return;
       const tv = tvLive(); if (!tv || !tv.g) return;
-      S.myAns[(tv.g.l || tv.g.def) + '|' + tv.si] = v;
+      S.myAns[tv.g.id || ((tv.g.l || tv.g.def) + '|' + tv.si)] = v;
       emitAct({ k: 'ans', tok: S.me.tok, v });
       app.dataset.h = ''; render();
     }
