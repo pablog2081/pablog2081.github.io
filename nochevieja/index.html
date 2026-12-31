@@ -277,7 +277,7 @@
   qrimg.src = QR;
 
   // Cada versión nueva de la página arranca limpia: sin jugadores, puntajes ni rosco jugado.
-  const VERSION = '20261231155500';
+  const VERSION = '20261231172000';
   if (store.get('ver', '') !== VERSION) { ['players', 'wheel', 'si', 'me'].forEach(k => { try { localStorage.removeItem(PFX + k); } catch (e) { /* nada */ } }); store.set('ver', VERSION); }
   const S = { role: ROL_URL || store.get('role', null), files: [], M: null, steps: [], si: 0, started: false, paused: false, tok: 0, room: null,
     players: store.get('players', {}), pin: store.get('pin', String(1000 + Math.floor(Math.random() * 9000))), tm: 0, midnight: store.get('midnight', '00:00'), ensayo: false,
