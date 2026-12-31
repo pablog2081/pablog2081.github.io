@@ -128,8 +128,8 @@
   .pl-bar { width: 40vw; height: 1vh; background: rgba(255,255,255,.2); border-radius: 999px; overflow: hidden; margin-top: 2vh; }
   .pl-bar div { height: 100%; background: var(--gold); animation: plbar 5s linear forwards; transform-origin: left; }
   @keyframes plbar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-  .placa.aviso { z-index: 15; background: radial-gradient(circle at 50% 40%, rgba(242,193,78,.97), rgba(179,90,10,.97)); color: #3a1d00; }
-  .placa.aviso .pl-t { color: #3a1d00; text-shadow: none; font-size: 8vh; } .placa.aviso .pl-k { color: #6b1d00; }
+  .placa.aviso { z-index: 15; background: radial-gradient(circle at 50% 40%, #f2c14e, #b35a0a); color: #3a1d00; }
+  .placa.aviso .pl-t { color: #3a1d00; text-shadow: none; font-size: 7vh; max-width: 90vw; } .placa.aviso .pl-k { color: #6b1d00; }
   .spbox { background: rgba(30,215,96,.1); border: 1px solid rgba(30,215,96,.4); border-radius: 12px; padding: 10px 12px; margin: 10px 0; }
   .anuncio { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2vh; text-align: center; font-family: Georgia, serif; background: rgba(5,10,30,.5); }
   .anuncio .big { font-size: 13vh; color: var(--gold); text-shadow: 0 8px 30px rgba(0,0,0,.7); animation: pop .7s ease-out; }
@@ -188,6 +188,10 @@
   .cuenta .n { font-family: Georgia, serif; font-size: 50vh; line-height: 1; color: var(--gold); text-shadow: 0 0 80px rgba(242,193,78,.9); animation: beat 1s ease-out infinite; }
   @keyframes beat { from { transform: scale(1.25); opacity: .4; } to { transform: scale(1); opacity: 1; } }
   .cuenta .s { font-size: 5vh; }
+  .preshow { position: absolute; left: 50%; top: 6vh; transform: translateX(-50%); z-index: 7; text-align: center; background: rgba(4,8,28,.72); border-radius: 3vh; padding: 2vh 4vw; }
+  .preshow img { height: 12vh; }
+  .preshow h2 { margin: .5vh 0 0; font-family: Georgia, serif; font-size: 7vh; color: var(--gold); text-shadow: 0 0 6px #000; }
+  .preshow p { margin: 0; font-size: 3.4vh; font-family: Georgia, serif; }
   .espera { position: absolute; left: 50%; bottom: 4vh; transform: translateX(-50%); z-index: 7; background: rgba(0,0,0,.7); border: 3px solid var(--gold); border-radius: 999px; padding: 1vh 3vw; font-size: 4.2vh; font-family: Georgia, serif; white-space: nowrap; }
   .espera b { color: var(--gold); }
   .feliz { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2vh; text-align: center; background: radial-gradient(ellipse 62% 58% at center, rgba(4,8,28,.78), rgba(4,8,28,.45) 70%, rgba(4,8,28,.15)); }
@@ -213,7 +217,7 @@
 <script>
 (() => {
   'use strict';
-  const LOC = ["nv_abuelita", "nv_bienvenida", "nv_cachatelto", "nv_comico", "nv_cuenta", "nv_eltiodupont", "nv_feliz", "nv_karatekid", "nv_ladotora", "nv_latila", "nv_menos10", "nv_pregunta", "nv_ranking", "nv_rosco1", "nv_rosco2", "nv_rosco3", "nv_tripis", "nv_tuchi", "r_A", "r_B", "r_C", "r_D", "r_F", "r_G", "r_H", "r_I", "r_J", "r_K", "r_L", "r_M", "r_N", "r_NN", "r_O", "r_P", "r_Q", "r_R", "r_S", "r_T", "r_U", "r_V", "r_W", "r_X", "r_Y", "r_Z"];
+  const LOC = ["c_1", "c_2", "c_3", "c_4", "c_5", "c_6", "c_7", "c_8", "c_9", "c_10", "nv_abuelita", "nv_bienvenida", "nv_cachatelto", "nv_comico", "nv_cuenta", "nv_eltiodupont", "nv_feliz", "nv_karatekid", "nv_ladotora", "nv_latila", "nv_menos10", "nv_pregunta", "nv_ranking", "nv_rosco1", "nv_rosco2", "nv_rosco3", "nv_tripis", "nv_tuchi", "r_A", "r_B", "r_C", "r_D", "r_F", "r_G", "r_H", "r_I", "r_J", "r_K", "r_L", "r_M", "r_N", "r_NN", "r_O", "r_P", "r_Q", "r_R", "r_S", "r_T", "r_U", "r_V", "r_W", "r_X", "r_Y", "r_Z"];
   const ROSCO = [{"l": "A", "modo": "empieza", "def": "Nombre de la hermana de Paulina", "r": "Anselma", "inc": ["Anastacia", "Anacleta", "Analía"]}, {"l": "B", "modo": "empieza", "def": "Nombre del equipo al cual se han convertido muchos", "r": "Boca", "inc": ["Belgrano", "Borussia Dortmund", "Banfield"]}, {"l": "C", "modo": "empieza", "def": "Tía que vivía cerca del Tu y Yo", "r": "Caterina", "inc": ["Catalina", "Cata", "Carlota"]}, {"l": "D", "modo": "empieza", "def": "Auto del Nono", "r": "Ditella", "inc": ["Dodge", "Dacia", "Datsun"]}, {"l": "F", "modo": "empieza", "def": "El viento cálido y seco típico de las montañas trentinas", "r": "Föhn", "inc": ["Folgaria", "Fagioli", "Fassa"]}, {"l": "G", "modo": "empieza", "def": "¿A qué prócer que tiene una estatua lo apodaban Bum Bum?", "r": "Garibaldi", "inc": ["Güemes", "General don José de San Martín", "Giuseppe Mazzini"]}, {"l": "H", "modo": "contiene", "def": "Actriz italiana de la que había varios VHS en la calle Mitre", "r": "La Chicholina", "inc": ["Sophia Loren", "Chiara Francini", "Christiane Filangieri"]}, {"l": "I", "modo": "empieza", "def": "La Nona", "r": "Isolina", "inc": ["Isola", "Irma", "Irene"]}, {"l": "J", "modo": "empieza", "def": "¿Quién siempre quiere comer cordero?", "r": "José", "inc": ["Juan", "Jeremías", "Jacinto"]}, {"l": "K", "modo": "empieza", "def": "Vecino de Mitre", "r": "Kike", "inc": ["Kico", "Kiosco", "Karmen"]}, {"l": "L", "modo": "empieza", "def": "Canción trentina", "r": "La Montanara", "inc": ["La Traviata", "La Isla del Sole", "Laura no esta"]}, {"l": "M", "modo": "contiene", "def": "Matrícula del Piper Archer II", "r": "LV-MIW", "inc": ["LV-MID", "LV-MIG", "LV-MIX"]}, {"l": "N", "modo": "empieza", "def": "Nube en francés", "r": "Nuage", "inc": ["Neige", "Noir", "Nettoyer"]}, {"l": "Ñ", "modo": "empieza", "def": "¿Qué contaba la tía Beba?", "r": "Ñoquis", "inc": ["Ñandues", "Ñandubayes", "Ñoras"]}, {"l": "O", "modo": "contiene", "def": "Negocio de Rulito", "r": "Circo", "inc": ["Tornería", "Gomería", "Carnicería"]}, {"l": "P", "modo": "contiene", "def": "Tía de la familia", "r": "Pepina", "inc": ["Pepa", "Pilar", "Paula"]}, {"l": "Q", "modo": "contiene", "def": "Pretendiente del tío Carlitos", "r": "La Cuqui", "inc": ["Enriqueta", "Raquel", "Aquilina"]}, {"l": "R", "modo": "empieza", "def": "Primo de la familia", "r": "Renzo", "inc": ["Raúl", "Ricardo", "Rubén"]}, {"l": "S", "modo": "empieza", "def": "¿Quién cantó en los 80 de la Nona?", "r": "Sarita", "inc": ["Sandra", "Sofía", "Sonia"]}, {"l": "T", "modo": "contiene", "def": "Peor regalo de Navidad", "r": "Patineta", "inc": ["Pelota", "Plato", "Pinzas"]}, {"l": "U", "modo": "contiene", "def": "¿Dónde veraneaba Mario?", "r": "Sauce", "inc": ["Salliqueló", "San Martín de los Andes", "Santiago del Estero"]}, {"l": "V", "modo": "empieza", "def": "Ahorrar en trentino", "r": "Vanzar", "inc": ["Vöia", "Védro", "Vergùn"]}, {"l": "W", "modo": "empieza", "def": "Auto del Nono", "r": "Willys", "inc": ["Wolseley", "Wuling", "W Motors"]}, {"l": "X", "modo": "contiene", "def": "Elección en francés", "r": "Choix", "inc": ["Prix", "Heureux", "Jeux"]}, {"l": "Y", "modo": "empieza", "def": "Hermano de la Nona", "r": "Yiyo", "inc": ["Yoel", "Ylario", "Yeldon"]}, {"l": "Z", "modo": "contiene", "def": "Ex club de la pregunta 2", "r": "San Lorenzo", "inc": ["Vélez", "Atlético Zárate", "Godoy Cruz"]}];        // [{l:'A', modo:'empieza'|'contiene', def, r}]
   const FAMILIA_Q = [];     // [{pregunta, opciones:[...], correcta, foto?}]
   const QR = 'data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0nMS4wJyBlbmNvZGluZz0nVVRGLTgnPz4KPHN2ZyB3aWR0aD0iMzdtbSIgaGVpZ2h0PSIzN21tIiB2ZXJzaW9uPSIxLjEiIHZpZXdCb3g9IjAgMCAzNyAzNyIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCBmaWxsPSJ3aGl0ZSIgeD0iMCIgeT0iMCIgd2lkdGg9IjEwMCUiIGhlaWdodD0iMTAwJSIvPjxwYXRoIGQ9Ik0yLDJIM1YzSDJ6TTMsMkg0VjNIM3pNNCwySDVWM0g0ek01LDJINlYzSDV6TTYsMkg3VjNINnpNNywySDhWM0g3ek04LDJIOVYzSDh6TTEwLDJIMTFWM0gxMHpNMTEsMkgxMlYzSDExek0xMiwySDEzVjNIMTJ6TTEzLDJIMTRWM0gxM3pNMTUsMkgxNlYzSDE1ek0xOCwySDE5VjNIMTh6TTE5LDJIMjBWM0gxOXpNMjEsMkgyMlYzSDIxek0yMiwySDIzVjNIMjJ6TTIzLDJIMjRWM0gyM3pNMjUsMkgyNlYzSDI1ek0yOCwySDI5VjNIMjh6TTI5LDJIMzBWM0gyOXpNMzAsMkgzMVYzSDMwek0zMSwySDMyVjNIMzF6TTMyLDJIMzNWM0gzMnpNMzMsMkgzNFYzSDMzek0zNCwySDM1VjNIMzR6TTIsM0gzVjRIMnpNOCwzSDlWNEg4ek0xMCwzSDExVjRIMTB6TTEyLDNIMTNWNEgxMnpNMTQsM0gxNVY0SDE0ek0xNSwzSDE2VjRIMTV6TTE4LDNIMTlWNEgxOHpNMjAsM0gyMVY0SDIwek0yNSwzSDI2VjRIMjV6TTI2LDNIMjdWNEgyNnpNMjgsM0gyOVY0SDI4ek0zNCwzSDM1VjRIMzR6TTIsNEgzVjVIMnpNNCw0SDVWNUg0ek01LDRINlY1SDV6TTYsNEg3VjVINnpNOCw0SDlWNUg4ek0xMSw0SDEyVjVIMTF6TTEyLDRIMTNWNUgxMnpNMTcsNEgxOFY1SDE3ek0xOSw0SDIwVjVIMTl6TTIxLDRIMjJWNUgyMXpNMjUsNEgyNlY1SDI1ek0yNiw0SDI3VjVIMjZ6TTI4LDRIMjlWNUgyOHpNMzAsNEgzMVY1SDMwek0zMSw0SDMyVjVIMzF6TTMyLDRIMzNWNUgzMnpNMzQsNEgzNVY1SDM0ek0yLDVIM1Y2SDJ6TTQsNUg1VjZINHpNNSw1SDZWNkg1ek02LDVIN1Y2SDZ6TTgsNUg5VjZIOHpNMTAsNUgxMVY2SDEwek0xMSw1SDEyVjZIMTF6TTEyLDVIMTNWNkgxMnpNMTYsNUgxN1Y2SDE2ek0xOCw1SDE5VjZIMTh6TTIxLDVIMjJWNkgyMXpNMjIsNUgyM1Y2SDIyek0yNCw1SDI1VjZIMjR6TTI1LDVIMjZWNkgyNXpNMjYsNUgyN1Y2SDI2ek0yOCw1SDI5VjZIMjh6TTMwLDVIMzFWNkgzMHpNMzEsNUgzMlY2SDMxek0zMiw1SDMzVjZIMzJ6TTM0LDVIMzVWNkgzNHpNMiw2SDNWN0gyek00LDZINVY3SDR6TTUsNkg2VjdINXpNNiw2SDdWN0g2ek04LDZIOVY3SDh6TTEyLDZIMTNWN0gxMnpNMTUsNkgxNlY3SDE1ek0xNiw2SDE3VjdIMTZ6TTE5LDZIMjBWN0gxOXpNMjIsNkgyM1Y3SDIyek0yNCw2SDI1VjdIMjR6TTI2LDZIMjdWN0gyNnpNMjgsNkgyOVY3SDI4ek0zMCw2SDMxVjdIMzB6TTMxLDZIMzJWN0gzMXpNMzIsNkgzM1Y3SDMyek0zNCw2SDM1VjdIMzR6TTIsN0gzVjhIMnpNOCw3SDlWOEg4ek0xMSw3SDEyVjhIMTF6TTEyLDdIMTNWOEgxMnpNMTMsN0gxNFY4SDEzek0xNiw3SDE3VjhIMTZ6TTIwLDdIMjFWOEgyMHpNMjEsN0gyMlY4SDIxek0yMiw3SDIzVjhIMjJ6TTIzLDdIMjRWOEgyM3pNMjYsN0gyN1Y4SDI2ek0yOCw3SDI5VjhIMjh6TTM0LDdIMzVWOEgzNHpNMiw4SDNWOUgyek0zLDhINFY5SDN6TTQsOEg1VjlINHpNNSw4SDZWOUg1ek02LDhIN1Y5SDZ6TTcsOEg4VjlIN3pNOCw4SDlWOUg4ek0xMCw4SDExVjlIMTB6TTEyLDhIMTNWOUgxMnpNMTQsOEgxNVY5SDE0ek0xNiw4SDE3VjlIMTZ6TTE4LDhIMTlWOUgxOHpNMjAsOEgyMVY5SDIwek0yMiw4SDIzVjlIMjJ6TTI0LDhIMjVWOUgyNHpNMjYsOEgyN1Y5SDI2ek0yOCw4SDI5VjlIMjh6TTI5LDhIMzBWOUgyOXpNMzAsOEgzMVY5SDMwek0zMSw4SDMyVjlIMzF6TTMyLDhIMzNWOUgzMnpNMzMsOEgzNFY5SDMzek0zNCw4SDM1VjlIMzR6TTEwLDlIMTFWMTBIMTB6TTExLDlIMTJWMTBIMTF6TTEyLDlIMTNWMTBIMTJ6TTE0LDlIMTVWMTBIMTR6TTE2LDlIMTdWMTBIMTZ6TTE5LDlIMjBWMTBIMTl6TTIyLDlIMjNWMTBIMjJ6TTI0LDlIMjVWMTBIMjR6TTI2LDlIMjdWMTBIMjZ6TTIsMTBIM1YxMUgyek00LDEwSDVWMTFINHpNNSwxMEg2VjExSDV6TTcsMTBIOFYxMUg3ek04LDEwSDlWMTFIOHpNOSwxMEgxMFYxMUg5ek0xMSwxMEgxMlYxMUgxMXpNMTQsMTBIMTVWMTFIMTR6TTE2LDEwSDE3VjExSDE2ek0xOCwxMEgxOVYxMUgxOHpNMTksMTBIMjBWMTFIMTl6TTIwLDEwSDIxVjExSDIwek0yMSwxMEgyMlYxMUgyMXpNMjMsMTBIMjRWMTFIMjN6TTI0LDEwSDI1VjExSDI0ek0yOCwxMEgyOVYxMUgyOHpNMzEsMTBIMzJWMTFIMzF6TTMzLDEwSDM0VjExSDMzek0zNCwxMEgzNVYxMUgzNHpNMiwxMUgzVjEySDJ6TTQsMTFINVYxMkg0ek05LDExSDEwVjEySDl6TTEwLDExSDExVjEySDEwek0xMiwxMUgxM1YxMkgxMnpNMjAsMTFIMjFWMTJIMjB6TTIxLDExSDIyVjEySDIxek0yMiwxMUgyM1YxMkgyMnpNMjMsMTFIMjRWMTJIMjN6TTI0LDExSDI1VjEySDI0ek0yNSwxMUgyNlYxMkgyNXpNMjgsMTFIMjlWMTJIMjh6TTI5LDExSDMwVjEySDI5ek0zMSwxMUgzMlYxMkgzMXpNMzIsMTFIMzNWMTJIMzJ6TTM0LDExSDM1VjEySDM0ek00LDEySDVWMTNINHpNNSwxMkg2VjEzSDV6TTYsMTJIN1YxM0g2ek03LDEySDhWMTNIN3pNOCwxMkg5VjEzSDh6TTksMTJIMTBWMTNIOXpNMTEsMTJIMTJWMTNIMTF6TTEyLDEySDEzVjEzSDEyek0xMywxMkgxNFYxM0gxM3pNMTQsMTJIMTVWMTNIMTR6TTE2LDEySDE3VjEzSDE2ek0xOCwxMkgxOVYxM0gxOHpNMTksMTJIMjBWMTNIMTl6TTIzLDEySDI0VjEzSDIzek0yNSwxMkgyNlYxM0gyNXpNMjgsMTJIMjlWMTNIMjh6TTI5LDEySDMwVjEzSDI5ek0zMCwxMkgzMVYxM0gzMHpNMzEsMTJIMzJWMTNIMzF6TTMzLDEySDM0VjEzSDMzek0zNCwxMkgzNVYxM0gzNHpNMiwxM0gzVjE0SDJ6TTMsMTNINFYxNEgzek00LDEzSDVWMTRINHpNNywxM0g4VjE0SDd6TTE0LDEzSDE1VjE0SDE0ek0xNSwxM0gxNlYxNEgxNXpNMTYsMTNIMTdWMTRIMTZ6TTE3LDEzSDE4VjE0SDE3ek0yMCwxM0gyMVYxNEgyMHpNMjIsMTNIMjNWMTRIMjJ6TTI0LDEzSDI1VjE0SDI0ek0yNiwxM0gyN1YxNEgyNnpNMjksMTNIMzBWMTRIMjl6TTMxLDEzSDMyVjE0SDMxek0zMywxM0gzNFYxNEgzM3pNMywxNEg0VjE1SDN6TTQsMTRINVYxNUg0ek01LDE0SDZWMTVINXpNNiwxNEg3VjE1SDZ6TTgsMTRIOVYxNUg4ek0xMCwxNEgxMVYxNUgxMHpNMTIsMTRIMTNWMTVIMTJ6TTIwLDE0SDIxVjE1SDIwek0yMywxNEgyNFYxNUgyM3pNMjUsMTRIMjZWMTVIMjV6TTI2LDE0SDI3VjE1SDI2ek0yOSwxNEgzMFYxNUgyOXpNMzAsMTRIMzFWMTVIMzB6TTMxLDE0SDMyVjE1SDMxek0zNCwxNEgzNVYxNUgzNHpNNCwxNUg1VjE2SDR6TTksMTVIMTBWMTZIOXpNMTAsMTVIMTFWMTZIMTB6TTExLDE1SDEyVjE2SDExek0xMiwxNUgxM1YxNkgxMnpNMTMsMTVIMTRWMTZIMTN6TTE1LDE1SDE2VjE2SDE1ek0xOCwxNUgxOVYxNkgxOHpNMjAsMTVIMjFWMTZIMjB6TTI2LDE1SDI3VjE2SDI2ek0yOSwxNUgzMFYxNkgyOXpNMzMsMTVIMzRWMTZIMzN6TTQsMTZINVYxN0g0ek04LDE2SDlWMTdIOHpNOSwxNkgxMFYxN0g5ek0xMCwxNkgxMVYxN0gxMHpNMTcsMTZIMThWMTdIMTd6TTE4LDE2SDE5VjE3SDE4ek0yMywxNkgyNFYxN0gyM3pNMjQsMTZIMjVWMTdIMjR6TTI2LDE2SDI3VjE3SDI2ek0yOCwxNkgyOVYxN0gyOHpNMzEsMTZIMzJWMTdIMzF6TTMsMTdINFYxOEgzek00LDE3SDVWMThINHpNNSwxN0g2VjE4SDV6TTcsMTdIOFYxOEg3ek0xMCwxN0gxMVYxOEgxMHpNMTQsMTdIMTVWMThIMTR6TTE4LDE3SDE5VjE4SDE4ek0yMCwxN0gyMVYxOEgyMHpNMjEsMTdIMjJWMThIMjF6TTIyLDE3SDIzVjE4SDIyek0yMywxN0gyNFYxOEgyM3pNMjcsMTdIMjhWMThIMjd6TTI4LDE3SDI5VjE4SDI4ek0yOSwxN0gzMFYxOEgyOXpNMzAsMTdIMzFWMThIMzB6TTMxLDE3SDMyVjE4SDMxek0zMiwxN0gzM1YxOEgzMnpNMiwxOEgzVjE5SDJ6TTMsMThINFYxOUgzek00LDE4SDVWMTlINHpNNywxOEg4VjE5SDd6TTgsMThIOVYxOUg4ek05LDE4SDEwVjE5SDl6TTEwLDE4SDExVjE5SDEwek0xMywxOEgxNFYxOUgxM3pNMTQsMThIMTVWMTlIMTR6TTE1LDE4SDE2VjE5SDE1ek0xNywxOEgxOFYxOUgxN3pNMjAsMThIMjFWMTlIMjB6TTIxLDE4SDIyVjE5SDIxek0yMiwxOEgyM1YxOUgyMnpNMjMsMThIMjRWMTlIMjN6TTI1LDE4SDI2VjE5SDI1ek0yNywxOEgyOFYxOUgyN3pNMjgsMThIMjlWMTlIMjh6TTMwLDE4SDMxVjE5SDMwek0zMiwxOEgzM1YxOUgzMnpNMywxOUg0VjIwSDN6TTcsMTlIOFYyMEg3ek05LDE5SDEwVjIwSDl6TTEwLDE5SDExVjIwSDEwek0xNSwxOUgxNlYyMEgxNXpNMTcsMTlIMThWMjBIMTd6TTE5LDE5SDIwVjIwSDE5ek0yMCwxOUgyMVYyMEgyMHpNMjIsMTlIMjNWMjBIMjJ6TTIzLDE5SDI0VjIwSDIzek0yNSwxOUgyNlYyMEgyNXpNMjYsMTlIMjdWMjBIMjZ6TTI4LDE5SDI5VjIwSDI4ek0zMCwxOUgzMVYyMEgzMHpNMzEsMTlIMzJWMjBIMzF6TTMzLDE5SDM0VjIwSDMzek0zNCwxOUgzNVYyMEgzNHpNMywyMEg0VjIxSDN6TTQsMjBINVYyMUg0ek02LDIwSDdWMjFINnpNNywyMEg4VjIxSDd6TTgsMjBIOVYyMUg4ek05LDIwSDEwVjIxSDl6TTExLDIwSDEyVjIxSDExek0xMywyMEgxNFYyMUgxM3pNMTQsMjBIMTVWMjFIMTR6TTE3LDIwSDE4VjIxSDE3ek0xOCwyMEgxOVYyMUgxOHpNMTksMjBIMjBWMjFIMTl6TTI0LDIwSDI1VjIxSDI0ek0yNiwyMEgyN1YyMUgyNnpNMjcsMjBIMjhWMjFIMjd6TTI4LDIwSDI5VjIxSDI4ek0yOSwyMEgzMFYyMUgyOXpNMzAsMjBIMzFWMjFIMzB6TTMyLDIwSDMzVjIxSDMyek0zMywyMEgzNFYyMUgzM3pNMiwyMUgzVjIySDJ6TTYsMjFIN1YyMkg2ek03LDIxSDhWMjJIN3pNMTAsMjFIMTFWMjJIMTB6TTExLDIxSDEyVjIySDExek0xMiwyMUgxM1YyMkgxMnpNMTYsMjFIMTdWMjJIMTZ6TTIxLDIxSDIyVjIySDIxek0yMywyMUgyNFYyMkgyM3pNMjcsMjFIMjhWMjJIMjd6TTMwLDIxSDMxVjIySDMwek0zMywyMUgzNFYyMkgzM3pNNSwyMkg2VjIzSDV6TTYsMjJIN1YyM0g2ek03LDIySDhWMjNIN3pNOCwyMkg5VjIzSDh6TTksMjJIMTBWMjNIOXpNMTAsMjJIMTFWMjNIMTB6TTExLDIySDEyVjIzSDExek0xMiwyMkgxM1YyM0gxMnpNMTMsMjJIMTRWMjNIMTN6TTE0LDIySDE1VjIzSDE0ek0xNSwyMkgxNlYyM0gxNXpNMTcsMjJIMThWMjNIMTd6TTIwLDIySDIxVjIzSDIwek0yMiwyMkgyM1YyM0gyMnpNMjYsMjJIMjdWMjNIMjZ6TTI3LDIySDI4VjIzSDI3ek0zMSwyMkgzMlYyM0gzMXpNMzIsMjJIMzNWMjNIMzJ6TTMzLDIySDM0VjIzSDMzek0yLDIzSDNWMjRIMnpNMywyM0g0VjI0SDN6TTQsMjNINVYyNEg0ek03LDIzSDhWMjRIN3pNMTEsMjNIMTJWMjRIMTF6TTE1LDIzSDE2VjI0SDE1ek0xNywyM0gxOFYyNEgxN3pNMjAsMjNIMjFWMjRIMjB6TTIzLDIzSDI0VjI0SDIzek0yNSwyM0gyNlYyNEgyNXpNMjcsMjNIMjhWMjRIMjd6TTI4LDIzSDI5VjI0SDI4ek0zMSwyM0gzMlYyNEgzMXpNMzIsMjNIMzNWMjRIMzJ6TTM0LDIzSDM1VjI0SDM0ek00LDI0SDVWMjVINHpNNiwyNEg3VjI1SDZ6TTgsMjRIOVYyNUg4ek05LDI0SDEwVjI1SDl6TTEwLDI0SDExVjI1SDEwek0xMiwyNEgxM1YyNUgxMnpNMTUsMjRIMTZWMjVIMTV6TTE4LDI0SDE5VjI1SDE4ek0xOSwyNEgyMFYyNUgxOXpNMjAsMjRIMjFWMjVIMjB6TTI1LDI0SDI2VjI1SDI1ek0yOCwyNEgyOVYyNUgyOHpNMjksMjRIMzBWMjVIMjl6TTMxLDI0SDMyVjI1SDMxek0zMiwyNEgzM1YyNUgzMnpNMzMsMjRIMzRWMjVIMzN6TTM0LDI0SDM1VjI1SDM0ek0zLDI1SDRWMjZIM3pNNiwyNUg3VjI2SDZ6TTEzLDI1SDE0VjI2SDEzek0xNCwyNUgxNVYyNkgxNHpNMTUsMjVIMTZWMjZIMTV6TTE4LDI1SDE5VjI2SDE4ek0yMCwyNUgyMVYyNkgyMHpNMjEsMjVIMjJWMjZIMjF6TTI0LDI1SDI1VjI2SDI0ek0yNSwyNUgyNlYyNkgyNXpNMjcsMjVIMjhWMjZIMjd6TTI5LDI1SDMwVjI2SDI5ek0zMCwyNUgzMVYyNkgzMHpNMzEsMjVIMzJWMjZIMzF6TTMzLDI1SDM0VjI2SDMzek0zNCwyNUgzNVYyNkgzNHpNMiwyNkgzVjI3SDJ6TTQsMjZINVYyN0g0ek01LDI2SDZWMjdINXpNOCwyNkg5VjI3SDh6TTEwLDI2SDExVjI3SDEwek0xMSwyNkgxMlYyN0gxMXpNMTMsMjZIMTRWMjdIMTN6TTE0LDI2SDE1VjI3SDE0ek0xNywyNkgxOFYyN0gxN3pNMTksMjZIMjBWMjdIMTl6TTI1LDI2SDI2VjI3SDI1ek0yNiwyNkgyN1YyN0gyNnpNMjcsMjZIMjhWMjdIMjd6TTI4LDI2SDI5VjI3SDI4ek0yOSwyNkgzMFYyN0gyOXpNMzAsMjZIMzFWMjdIMzB6TTMzLDI2SDM0VjI3SDMzek0zNCwyNkgzNVYyN0gzNHpNMTAsMjdIMTFWMjhIMTB6TTEyLDI3SDEzVjI4SDEyek0xNCwyN0gxNVYyOEgxNHpNMTUsMjdIMTZWMjhIMTV6TTE2LDI3SDE3VjI4SDE2ek0xNywyN0gxOFYyOEgxN3pNMTgsMjdIMTlWMjhIMTh6TTE5LDI3SDIwVjI4SDE5ek0yMSwyN0gyMlYyOEgyMXpNMjIsMjdIMjNWMjhIMjJ6TTI0LDI3SDI1VjI4SDI0ek0yNSwyN0gyNlYyOEgyNXpNMjYsMjdIMjdWMjhIMjZ6TTMwLDI3SDMxVjI4SDMwek0zMSwyN0gzMlYyOEgzMXpNMiwyOEgzVjI5SDJ6TTMsMjhINFYyOUgzek00LDI4SDVWMjlINHpNNSwyOEg2VjI5SDV6TTYsMjhIN1YyOUg2ek03LDI4SDhWMjlIN3pNOCwyOEg5VjI5SDh6TTEwLDI4SDExVjI5SDEwek0xMywyOEgxNFYyOUgxM3pNMTQsMjhIMTVWMjlIMTR6TTE1LDI4SDE2VjI5SDE1ek0xNiwyOEgxN1YyOUgxNnpNMTgsMjhIMTlWMjlIMTh6TTIxLDI4SDIyVjI5SDIxek0yMiwyOEgyM1YyOUgyMnpNMjQsMjhIMjVWMjlIMjR6TTI1LDI4SDI2VjI5SDI1ek0yNiwyOEgyN1YyOUgyNnpNMjgsMjhIMjlWMjlIMjh6TTMwLDI4SDMxVjI5SDMwek0yLDI5SDNWMzBIMnpNOCwyOUg5VjMwSDh6TTEwLDI5SDExVjMwSDEwek0xMSwyOUgxMlYzMEgxMXpNMTUsMjlIMTZWMzBIMTV6TTE4LDI5SDE5VjMwSDE4ek0yMywyOUgyNFYzMEgyM3pNMjQsMjlIMjVWMzBIMjR6TTI1LDI5SDI2VjMwSDI1ek0yNiwyOUgyN1YzMEgyNnpNMzAsMjlIMzFWMzBIMzB6TTMxLDI5SDMyVjMwSDMxek0zMiwyOUgzM1YzMEgzMnpNMzMsMjlIMzRWMzBIMzN6TTM0LDI5SDM1VjMwSDM0ek0yLDMwSDNWMzFIMnpNNCwzMEg1VjMxSDR6TTUsMzBINlYzMUg1ek02LDMwSDdWMzFINnpNOCwzMEg5VjMxSDh6TTExLDMwSDEyVjMxSDExek0xMiwzMEgxM1YzMUgxMnpNMTMsMzBIMTRWMzFIMTN6TTE0LDMwSDE1VjMxSDE0ek0xNywzMEgxOFYzMUgxN3pNMTksMzBIMjBWMzFIMTl6TTIyLDMwSDIzVjMxSDIyek0yNSwzMEgyNlYzMUgyNXpNMjYsMzBIMjdWMzFIMjZ6TTI3LDMwSDI4VjMxSDI3ek0yOCwzMEgyOVYzMUgyOHpNMjksMzBIMzBWMzFIMjl6TTMwLDMwSDMxVjMxSDMwek0zMiwzMEgzM1YzMUgzMnpNMzMsMzBIMzRWMzFIMzN6TTIsMzFIM1YzMkgyek00LDMxSDVWMzJINHpNNSwzMUg2VjMySDV6TTYsMzFIN1YzMkg2ek04LDMxSDlWMzJIOHpNMTAsMzFIMTFWMzJIMTB6TTExLDMxSDEyVjMySDExek0xMywzMUgxNFYzMkgxM3pNMTUsMzFIMTZWMzJIMTV6TTE2LDMxSDE3VjMySDE2ek0yMCwzMUgyMVYzMkgyMHpNMjEsMzFIMjJWMzJIMjF6TTIyLDMxSDIzVjMySDIyek0yMywzMUgyNFYzMkgyM3pNMjUsMzFIMjZWMzJIMjV6TTI5LDMxSDMwVjMySDI5ek0zMiwzMUgzM1YzMkgzMnpNMzMsMzFIMzRWMzJIMzN6TTM0LDMxSDM1VjMySDM0ek0yLDMySDNWMzNIMnpNNCwzMkg1VjMzSDR6TTUsMzJINlYzM0g1ek02LDMySDdWMzNINnpNOCwzMkg5VjMzSDh6TTEwLDMySDExVjMzSDEwek0xMSwzMkgxMlYzM0gxMXpNMTMsMzJIMTRWMzNIMTN6TTE1LDMySDE2VjMzSDE1ek0xOSwzMkgyMFYzM0gxOXpNMjAsMzJIMjFWMzNIMjB6TTIxLDMySDIyVjMzSDIxek0yMywzMkgyNFYzM0gyM3pNMjYsMzJIMjdWMzNIMjZ6TTI4LDMySDI5VjMzSDI4ek0yOSwzMkgzMFYzM0gyOXpNMzEsMzJIMzJWMzNIMzF6TTMyLDMySDMzVjMzSDMyek0yLDMzSDNWMzRIMnpNOCwzM0g5VjM0SDh6TTE0LDMzSDE1VjM0SDE0ek0xNSwzM0gxNlYzNEgxNXpNMTcsMzNIMThWMzRIMTd6TTE4LDMzSDE5VjM0SDE4ek0xOSwzM0gyMFYzNEgxOXpNMjEsMzNIMjJWMzRIMjF6TTI1LDMzSDI2VjM0SDI1ek0yNiwzM0gyN1YzNEgyNnpNMjcsMzNIMjhWMzRIMjd6TTI5LDMzSDMwVjM0SDI5ek0zMCwzM0gzMVYzNEgzMHpNMzQsMzNIMzVWMzRIMzR6TTIsMzRIM1YzNUgyek0zLDM0SDRWMzVIM3pNNCwzNEg1VjM1SDR6TTUsMzRINlYzNUg1ek02LDM0SDdWMzVINnpNNywzNEg4VjM1SDd6TTgsMzRIOVYzNUg4ek0xMCwzNEgxMVYzNUgxMHpNMTEsMzRIMTJWMzVIMTF6TTEzLDM0SDE0VjM1SDEzek0xNSwzNEgxNlYzNUgxNXpNMTYsMzRIMTdWMzVIMTZ6TTE3LDM0SDE4VjM1SDE3ek0xOCwzNEgxOVYzNUgxOHpNMTksMzRIMjBWMzVIMTl6TTIyLDM0SDIzVjM1SDIyek0yMywzNEgyNFYzNUgyM3pNMjQsMzRIMjVWMzVIMjR6TTI1LDM0SDI2VjM1SDI1ek0yOCwzNEgyOVYzNUgyOHpNMzAsMzRIMzFWMzVIMzB6TTMyLDM0SDMzVjM1SDMyeiIgZmlsbD0iIzAwMDAwMCIgZmlsbC1vcGFjaXR5PSIxIiBmaWxsLXJ1bGU9Im5vbnplcm8iIHN0cm9rZT0ibm9uZSIvPjwvc3ZnPg==';
@@ -328,7 +332,7 @@
   let lastT = performance.now();
   setInterval(() => {
     const now = performance.now(), dt = now - lastT; lastT = now;
-    if (!S.started) return;
+    if (!S.started) { if (S.pre && SL.list.length > 1) { SL.left -= dt; if (SL.left <= 0) slideNext(); } return; }
     midnightTick();
     if (S.paused || S.final) return;
     for (let i = waits.length - 1; i >= 0; i--) { waits[i].left -= dt; if (waits[i].left <= 0) { const w = waits.splice(i, 1)[0]; w.fn(); } }
@@ -604,7 +608,7 @@
     }
     if (st.t !== 'espera' && spot.ok() && S.spSonando) { spot.pause(); S.spSonando = false; }
     if (st.t === 'espera') {
-      if (spot.ok()) { spot.playlist(); S.spSonando = true; }
+      if (!S.cuentaLoc) spSigue();
       const all = shuffle([].concat(M.fotosAnio, ...M.people.map(p => p.fotos))).slice(0, 80);
       slideShow(all, 6000);
       over.innerHTML = `<div class="espera">🥂 Faltan <b id="espLeft">${fmtLeft(S.tm - Date.now())}</b> para el 2027</div>`;
@@ -660,7 +664,7 @@
     const uri = link => { const m = String(link || '').match(/playlist[/:]([A-Za-z0-9]+)/); return m ? 'spotify:playlist:' + m[1] : ''; };
     return {
       login, back, ok: () => !!tok, salir() { tok = null; store.set('sp_tok', null); },
-      async playlist() { const u = uri(S.spList); if (!u) return; const d = await device(); if (!d) { S.spErr = 'Abrí Spotify en esta compu'; return; } await api('PUT', '/me/player/play?device_id=' + d.id, { context_uri: u }); await api('PUT', '/me/player/shuffle?state=true&device_id=' + d.id); api('PUT', '/me/player/volume?volume_percent=100'); },
+      async playlist() { const u = uri(S.spList); if (!u) return; S.spLista = true; const d = await device(); if (!d) { S.spErr = 'Abrí Spotify en esta compu'; return; } await api('PUT', '/me/player/play?device_id=' + d.id, { context_uri: u }); await api('PUT', '/me/player/shuffle?state=true&device_id=' + d.id); api('PUT', '/me/player/volume?volume_percent=100'); },
       play() { return api('PUT', '/me/player/play'); }, pause() { return api('PUT', '/me/player/pause'); }, next() { return api('POST', '/me/player/next'); },
       volumen(v) { if (tok) api('PUT', '/me/player/volume?volume_percent=' + v); },
       async estado() { const p = await api('GET', '/me/player'); return p && p.item ? { tema: p.item.name, de: (p.item.artists || []).map(a => a.name).join(', '), suena: p.is_playing } : null; },
@@ -672,7 +676,8 @@
     const left = S.tm - Date.now();
     if (S.final === 'feliz') return;
     if (left <= (S.ensayo ? 150000 : 10 * 60000) && left > 70000 && !S.menos10) { S.menos10 = true; avisoMenos10(); }
-    if (left <= 60000 && !S.cuentaLoc && left > 0) { S.cuentaLoc = true; if (S.steps[S.si].t !== 'espera' && S.steps[S.si].t !== 'ranking') go(S.steps.length - 1); S.duck = true; mus.volume = .3; voz.src = LOC.includes('nv_cuenta') ? 'locutor/nv_cuenta.mp3' : ''; voz.play().catch(() => {}); spot.volumen(30); }
+    if (left <= 60000 && !S.cuentaLoc && left > 0) { S.cuentaLoc = true; if (S.steps[S.si].t !== 'espera' && S.steps[S.si].t !== 'ranking') go(S.steps.length - 1); S.duck = true; mus.volume = .3; voz.src = LOC.includes('nv_cuenta') ? 'locutor/nv_cuenta.mp3' : ''; voz.play().catch(() => {}); spPausa();
+      S.cv = {}; for (let n = 1; n <= 10; n++) if (LOC.includes('c_' + n)) { const a = new Audio('locutor/c_' + n + '.mp3'); a.preload = 'auto'; S.cv[n] = a; } }
     if (left <= 10500 && left > 0 && !S.final) {
       S.final = 'cuenta'; S.paused = false; pausaEl.hidden = true;
       clearStage(); $('#qrbox').hidden = true;
@@ -681,21 +686,49 @@
     }
     if (S.final === 'cuenta') {
       const n = Math.max(0, Math.ceil(left / 1000)), el = $('#cn');
-      if (el && el.textContent !== String(n)) { el.textContent = n; el.style.animation = 'none'; void el.offsetWidth; el.style.animation = ''; tone(n === 0 ? 1200 : 660, .15, 'square', 0, .15); }
+      if (el && el.textContent !== String(n)) { el.textContent = n; el.style.animation = 'none'; void el.offsetWidth; el.style.animation = ''; const cv = S.cv && S.cv[n]; if (cv) { voz.pause(); cv.play().catch(() => {}); } else if (n > 0 && !(S.cv && Object.keys(S.cv).length)) tone(660, .15, 'square', 0, .15); }
       if (left <= 0) feliz();
     }
   }
   function avisoMenos10() {
-    const eraPausa = S.paused; if (!eraPausa) pause();
+    const eraPausa = S.paused; if (!eraPausa) pause(); pausaEl.hidden = true;
+    const sonaba = S.spSonando; spPausa();
     const av = document.createElement('div'); av.className = 'placa aviso';
-    av.innerHTML = `<div class="pl-k">⏰ Faltan 10 minutos para el 2027</div><div class="pl-ic">🍬🥂</div><div class="pl-t">¡Apuren los turrones, los confites y el champú francés!</div><div class="pl-s">Diego y Mónica: en breve se viene la cuenta regresiva</div>`;
+    av.innerHTML = `<div class="pl-k">⏰ Faltan 10 minutos para la cuenta regresiva</div><div class="pl-ic">🥜🍞🍾🥂</div>
+      <div class="pl-t">Mónica: andá preparando las garrapiñadas y el pan dulce</div>
+      <div class="pl-t">Diego: descorchá el Dom Pérignon</div>
+      <div class="pl-s">Y el resto… ¡cuidado con las copas!</div>`;
     show.appendChild(av);
-    spot.volumen(25);
     tone(880, .2, 'square', 0, .15); tone(880, .2, 'square', .3, .15); tone(1175, .4, 'square', .6, .15);
-    const fin = () => { av.remove(); spot.volumen(100); if (!eraPausa && !S.final) resume(); };
-    const a = new Audio(); let hecho = false; const done = () => { if (hecho) return; hecho = true; setTimeout(fin, 6000); };
-    if (LOC.includes('nv_menos10')) { a.src = 'locutor/nv_menos10.mp3'; a.onended = done; a.onerror = done; a.play().catch(done); } else done();
-    setTimeout(() => { if (!hecho) { hecho = true; fin(); } }, 25000);
+    const fin = () => { av.remove(); if (sonaba && !S.cuentaLoc) spSigue(); if (!eraPausa && !S.final) resume(); };
+    const a = new Audio(); let hecho = false; const done = () => { if (hecho) return; hecho = true; setTimeout(fin, 8000); };
+    if (LOC.includes('nv_menos10')) { a.src = 'locutor/nv_menos10.mp3'; a.onended = done; a.onerror = done; setTimeout(() => a.play().catch(done), 1200); } else done();
+    setTimeout(() => { if (!hecho) { hecho = true; fin(); } }, 30000);
+  }
+  // Spotify: pausar / seguir con la playlist
+  function spPausa() { if (spot.ok()) { spot.pause(); } S.spSonando = false; }
+  function spSigue() { if (!spot.ok()) return; if (S.spLista) spot.play(); else { spot.playlist(); S.spLista = true; } spot.volumen(100); S.spSonando = true; }
+  // Arranque automático: antes del show suena la playlist y a la hora calculada empieza solo
+  function programar() {
+    const e = estimar(); if (!e) return;
+    S.auto = atTime(S.finShow) - e.seg * 1000;
+    if (S.auto <= Date.now() + 5000) { start(0, false); return; }
+    S.pre = true;
+    if (!BC) { try { document.documentElement.requestFullscreen().catch(() => {}); } catch (x) { /* nada */ } }
+    try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(l => { S.lock = l; }).catch(() => {}); } catch (x) { /* nada */ }
+    try { const a = ac(); if (a) a.resume(); } catch (x) { /* nada */ }
+    app.hidden = true; show.hidden = false; clearStage();
+    const M = S.M, all = shuffle([].concat(M.fotosAnio, ...M.people.map(p => p.fotos))).slice(0, 80);
+    slideShow(all, 7000);
+    over.innerHTML = `<div class="preshow"><img src="escudo.png" alt=""><h2>La gran Nochevieja</h2><p>de la familia Grosselli y Dupont</p></div>
+      <div class="espera">🎉 El show empieza a las <b>${hhmm(S.auto)}</b> · faltan <b id="preLeft">${fmtLeft(S.auto - Date.now())}</b></div>`;
+    spSigue();
+    clearInterval(S.preIv);
+    S.preIv = setInterval(() => {
+      const l = $('#preLeft'); if (l) l.textContent = fmtLeft(S.auto - Date.now());
+      if (Date.now() >= S.auto) { clearInterval(S.preIv); start(0, false); }
+    }, 1000);
+    publish();
   }
   function feliz() {
     S.final = 'feliz';
@@ -703,7 +736,7 @@
     const all = shuffle([].concat(S.M.fotosAnio, ...S.M.people.map(p => p.fotos))).slice(0, 60);
     slideShow(all, 5000);
     locutor('nv_feliz', () => spot.volumen(100));
-    if (spot.ok() && !S.spSonando) { spot.playlist(); S.spSonando = true; }
+    spSigue();
     fireworks();
     publish();
   }
@@ -824,7 +857,7 @@
       l: G.kind === 'rosco' ? G.item.l : '', modo: G.kind === 'rosco' ? G.item.modo : '', def: G.kind === 'rosco' ? G.item.def : G.item.pregunta,
       opciones: G.opts, r: G.rev ? G.right : '', ans: Object.keys(G.ans), res: G.rev ? G.res : null } : null;
     const pl = Object.entries(S.players).map(([tok, p]) => ({ tok, name: p.name, av: p.av || '', pts: p.pts || 0, rosco: p.rosco || {} }));
-    NET.sendSt({ k: 'tv', sp: spot.ok() ? (S.spEstado || {}) : null, started: S.started, si: S.si, paused: S.paused, final: S.final || '', tm: S.tm, steps: S.steps.map(s => s.label), cur: st.t || '', g, pl, letters: ROSCO.map(x => x.l) });
+    NET.sendSt({ k: 'tv', sp: spot.ok() ? (S.spEstado || {}) : null, started: S.started, auto: S.pre ? S.auto : 0, si: S.si, paused: S.paused, final: S.final || '', tm: S.tm, steps: S.steps.map(s => s.label), cur: st.t || '', g, pl, letters: ROSCO.map(x => x.l) });
   }
   setInterval(() => { if (S.role === 'tv') publish(); }, 2500);
   setInterval(async () => { if (S.role === 'tv' && spot.ok()) { S.spEstado = (await spot.estado()) || {}; } }, 5000);
@@ -900,7 +933,7 @@
     const g = tv && tv.g;
     return `<img src="escudo.png" alt="" class="crest" style="width:64px"><div class="me">
       ${S.pinBad ? '<div class="card bad">El código no coincide. <button class="link" data-act="pin0">Cambiarlo</button></div>' : ''}
-      <div class="card now">${!NET.ok ? '📡 Conectando…' : !tv ? '⏳ Buscando la tele…' : !tv.started ? `📺 Tele lista · ${tv.pl.length} jugadores anotados<br><span class="small">Tocá ▶ PLAY en la compu</span>` : tv.final ? (tv.final === 'feliz' ? '🎆 ¡Feliz Año Nuevo!' : '⏳ Cuenta regresiva') : `${tv.paused ? '⏸ En pausa' : '▶ Ahora'}<b>${esc(cur)}</b>${g ? `<span class="small">${g.kind === 'rosco' ? 'Letra ' + esc(g.l) : 'Pregunta'} · ${g.ans.length}/${tv.pl.length} respondieron ${g.rev ? '· ✅ respuesta a la vista' : '· ⏭ muestra la respuesta'}</span>` : ''}`}</div>
+      <div class="card now">${!NET.ok ? '📡 Conectando…' : !tv ? '⏳ Buscando la tele…' : !tv.started ? (tv.auto ? `⏰ El show arranca solo a las <b>${hhmm(tv.auto)}</b> · ${tv.pl.length} jugadores anotados<br><span class="small">Mientras tanto suena la playlist</span>` : `📺 Tele lista · ${tv.pl.length} jugadores anotados<br><span class="small">Tocá ▶ PLAY en la compu</span>`) : tv.final ? (tv.final === 'feliz' ? '🎆 ¡Feliz Año Nuevo!' : '⏳ Cuenta regresiva') : `${tv.paused ? '⏸ En pausa' : '▶ Ahora'}<b>${esc(cur)}</b>${g ? `<span class="small">${g.kind === 'rosco' ? 'Letra ' + esc(g.l) : 'Pregunta'} · ${g.ans.length}/${tv.pl.length} respondieron ${g.rev ? '· ✅ respuesta a la vista' : '· ⏭ muestra la respuesta'}</span>` : ''}`}</div>
       <div class="rbtns"><button class="btn sec" data-r="prev">⏮</button>${tv && tv.paused ? '<button class="btn gold" data-r="resume">▶</button>' : '<button class="btn gold" data-r="pause">⏸</button>'}<button class="btn sec" data-r="next">⏭</button></div>
       <div class="row"><button class="btn sec" data-r="restart">↺ Repetir este bloque</button>${tv && !tv.started ? '<button class="btn gold" data-r="empezar">▶ Empezar el show</button>' : ''}<button class="btn sec" data-r2="reiniciar">🔄 Reiniciar todo</button></div>
       ${tv && tv.sp ? `<div class="card spbox"><b>🎧 Spotify</b>${tv.sp.tema ? `<div class="small">${tv.sp.suena ? '▶' : '⏸'} ${esc(tv.sp.tema)} — ${esc(tv.sp.de)}</div>` : ''}
@@ -926,7 +959,7 @@
           <span>preguntas</span><input type="number" id="qsecs" min="5" max="90" value="${S.qsecs}" style="width:90px"></div>
         <div class="spbox"><b>🎧 Spotify</b> ${spot.ok() ? `<span class="ok">✔ conectado</span> <button class="link" data-act="spSalir">desconectar</button>
             <div class="row" style="justify-content:flex-start;align-items:center;margin-top:6px"><span>Playlist</span><input type="text" id="spList" value="${esc(S.spList)}" placeholder="https://open.spotify.com/playlist/…" style="flex:1;min-width:220px"><button class="btn sec" data-act="spProbar">▶ Probar</button></div>
-            <p class="small muted">Suena sola al terminar el show (fotos del año), baja durante la cuenta y sigue con ¡Feliz Año Nuevo! Desde el control la podés pausar o pasar de tema.</p>`
+            <p class="small muted">Suena antes de que empiece el show y otra vez cuando termina. Se pausa durante el show, en la placa de los 10 minutos y en la cuenta regresiva, y vuelve con ¡Feliz Año Nuevo! Desde el control la podés pausar o pasar de tema.</p>`
           : `<div class="row" style="justify-content:flex-start;align-items:center;margin-top:6px"><input type="text" id="spCid" value="${esc(store.get('sp_cid', ''))}" placeholder="Client ID de tu app de Spotify" style="flex:1;min-width:220px"><button class="btn sec" data-act="spConectar">Conectar Spotify</button></div>
             <p class="small muted">En developer.spotify.com, en tu app, agregá como Redirect URI: <b>${esc(location.origin + location.pathname)}</b>. Hace falta Spotify Premium y tener la app de Spotify abierta en esta compu.</p>`}
           ${S.spErr ? `<p class="small bad">${esc(S.spErr)}</p>` : ''}</div>
@@ -935,9 +968,9 @@
       ${M ? (() => { const e = estimar(), fin = atTime(S.finShow); const empezar = fin - e.seg * 1000;
         return `<div class="card"><h2>⏱️ Duración del show</h2><p>Dura aproximadamente <b>${Math.round(e.seg / 60)} minutos</b>${e.faltan ? ` <span class="small muted">(sin contar ${e.faltan} personaje${e.faltan > 1 ? 's' : ''} que todavía no tienen tema; cada tema suma unos 4 min)</span>` : ''}.</p>
           <div class="row" style="justify-content:flex-start;align-items:center"><span>Quiero que termine a las</span><input type="time" id="finShow" value="${esc(S.finShow)}" style="width:150px"></div>
-          <p>👉 Tocá ▶ PLAY a las <b style="font-size:1.4rem;color:var(--gold)">${hhmm(empezar)}</b>. Después del ranking quedan las fotos del año con la música hasta la cuenta regresiva.</p></div>`; })() : ''}
+          <p>👉 El show tiene que empezar a las <b style="font-size:1.4rem;color:var(--gold)">${hhmm(empezar)}</b>. Tocá <b>⏰ Arrancar solo</b> cuando esté todo listo: suena la playlist y a esa hora arranca solo. Después del ranking quedan las fotos del año con la música hasta la cuenta regresiva.</p></div>`; })() : ''}
       ${M ? `<div class="card"><h2>3 · ¡A jugar!</h2>
-        <div class="row"><button class="btn huge" data-act="play">▶ PLAY</button>${store.get('si', 0) > 0 ? `<button class="btn sec" data-act="resumeFrom">⏯ Seguir desde el paso ${store.get('si', 0) + 1}</button>` : ''}</div>
+        <div class="row"><button class="btn huge" data-act="programar">⏰ Arrancar solo a las ${M ? hhmm(atTime(S.finShow) - estimar().seg * 1000) : ''}</button><button class="btn sec" data-act="play">▶ PLAY ahora</button>${store.get('si', 0) > 0 ? `<button class="btn sec" data-act="resumeFrom">⏯ Seguir desde el paso ${store.get('si', 0) + 1}</button>` : ''}</div>
         <div class="row" style="margin-top:10px"><button class="btn sec" data-act="ensayo">🧪 Ensayo: medianoche dentro de 4 minutos</button></div>
         <ol class="steps">${S.steps.map(s => `<li>${esc(s.label)}</li>`).join('')}</ol></div>` : ''}
       <button class="link" data-act="role0">Cambiar de rol</button>`;
@@ -1002,6 +1035,7 @@
     if (act === 'resetPlayers') { if (confirmReset()) { S.players = {}; S.wheel = {}; savePlayers(); store.set('wheel', {}); store.set('si', 0); render(); } return; }
     if (act === 'play' || act === 'resumeFrom') start(act === 'play' ? 0 : store.get('si', 0), false);
     if (act === 'ensayo') start(0, true);
+    if (act === 'programar') { programar(); return; }
     if (act === 'spConectar') { const c = ($('#spCid').value || '').trim(); if (c) spot.login(c); return; }
     if (act === 'spSalir') { spot.salir(); app.dataset.h = ''; render(); return; }
     if (act === 'spProbar') { S.spErr = ''; spot.playlist().then(() => { app.dataset.h = ''; render(); }); return; }
@@ -1041,6 +1075,7 @@
     app.dataset.h = ''; render();
   });
   async function start(from, ensayo) {
+    clearInterval(S.preIv); S.pre = false; S.auto = 0;
     S.ensayo = ensayo;
     S.tm = ensayo ? Date.now() + 4 * 60000 : atTime(S.midnight);
     clearStage(); S.final = ''; const fx = $('#fx'); if (fx) fx.getContext('2d').clearRect(0, 0, fx.width, fx.height);
