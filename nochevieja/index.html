@@ -292,7 +292,8 @@
       const sub = parts.length > 2 ? parts[1] : '', k = nk(sub);
       if (root.includes('nochevieja')) {
         if (k === 'rosco' && isImg(f)) { const L = f.name.trim().toUpperCase().normalize('NFC')[0]; if (L) M.rosco[L] = f; continue; }
-        if (k === 'resto' && isImg(f)) { M.fotosAnio.push(f); continue; }                       // más fotos para el cierre
+        if (k === 'resto' && isImg(f)) { M.fotosAnio.push(f); continue; }
+        if ((k.startsWith('playlist') || k.startsWith('musica')) && isAud(f)) { (M.playlist = M.playlist || []).push(f); continue; }                       // más fotos para el cierre
         if (k.includes('comic')) { const c = M.com = M.com || { songs: [], fotos: [], vids: [] }; if (isVid(f)) c.vids.push(f); else if (isAud(f)) c.songs.push(f); else if (isImg(f)) c.fotos.push(f); continue; }
         const ch = sub ? charOf(sub) : null;
         if (ch) { const p = M.pers[ch.k] = M.pers[ch.k] || { name: sub, k: ch.k, show: ch.n, songs: [], fotos: [], vids: [] }; if (isVid(f)) p.vids.push(f); else if (isAud(f)) p.songs.push(f); else if (isImg(f)) p.fotos.push(f); continue; }
@@ -539,6 +540,7 @@
     return `<div class="placa"><div class="pl-k">A continuación · ${n} de ${S.steps.length}</div>${av ? `<img class="pl-av" src="personajes/${av}.jpg" alt="">` : `<div class="pl-ic">${ic}</div>`}<div class="pl-t">${t}</div><div class="pl-s">${sub}</div><div class="pl-bar"><div></div></div></div>`;
   }
   function runStep(st) {
+    if (st.t !== 'espera' && S.spSonando) spPausa();      // durante el show la playlist no suena
     setBg();
     const M = S.M;
     $('#qrbox').hidden = st.t === 'intro';
@@ -617,7 +619,6 @@
       locutor('nv_ranking', () => wait(15000, next));
       return;
     }
-    if (st.t !== 'espera' && spot.ok() && S.spSonando) { spot.pause(); S.spSonando = false; }
     if (st.t === 'espera') {
       if (!S.cuentaLoc) spSigue();
       const all = shuffle([].concat(M.fotosAnio, ...M.people.map(p => p.fotos))).slice(0, 80);
@@ -717,8 +718,18 @@
     setTimeout(() => { if (!hecho) { hecho = true; fin(); } }, 30000);
   }
   // Spotify: pausar / seguir con la playlist
-  function spPausa() { if (spot.ok()) { spot.pause(); } S.spSonando = false; }
-  function spSigue() { if (!spot.ok()) return; if (S.spLista) spot.play(); else { spot.playlist(); S.spLista = true; } spot.volumen(100); S.spSonando = true; }
+  // Playlist local (carpeta "playlist" en Juego Nochevieja): se usa si Spotify no está conectado
+  const plA = new Audio(); plA.preload = 'auto'; let plList = [], plI = 0;
+  const hayLocal = () => !!(S.M && S.M.playlist && S.M.playlist.length);
+  function plTema() { if (!plList.length) { plList = shuffle(S.M.playlist.slice()); plI = 0; } plA.src = U(plList[plI % plList.length]); plA.volume = 1; }
+  plA.onended = () => { plI++; plTema(); if (S.spSonando) plA.play().catch(() => {}); };
+  plA.onerror = () => { plI++; if (plI < plList.length * 2) { plTema(); if (S.spSonando) plA.play().catch(() => {}); } };
+  function plSiguiente() { if (!hayLocal()) return; plI++; plTema(); if (S.spSonando) plA.play().catch(() => {}); }
+  function spPausa() { if (spot.ok()) { spot.pause(); } plA.pause(); S.spSonando = false; }
+  function spSigue() {
+    if (spot.ok()) { if (S.spLista) spot.play(); else { spot.playlist(); S.spLista = true; } spot.volumen(100); S.spSonando = true; return; }
+    if (hayLocal()) { if (!plA.src) plTema(); plA.play().catch(() => {}); S.spSonando = true; }
+  }
   // Arranque automático: antes del show suena la playlist y a la hora calculada empieza solo
   function programar() {
     const e = estimar(); if (!e) return;
@@ -764,10 +775,9 @@
   function resume() { if (!S.paused) return; S.paused = false; pausaEl.hidden = true; if (S.vozOn) voz.play().catch(() => {}); else if (S.musOn) mus.play().catch(() => {}); if (S.vid && document.contains(S.vid)) S.vid.play().catch(() => {}); if (slv.classList.contains('on')) slv.play().catch(() => {}); lastT = performance.now(); publish(); }
   function command(cmd, arg) {
     if (cmd === 'reiniciar') { if (S.M) { S.si = 0; store.set('si', 0); start(0, S.ensayo); } return; }
-    if (cmd === 'sp_play') { spot.play(); S.spSonando = true; return; }
-    if (cmd === 'sp_pause') { spot.pause(); S.spSonando = false; return; }
-    if (cmd === 'sp_next') { spot.next(); return; }
-    if (cmd === 'sp_list') { spot.playlist(); S.spSonando = true; return; }
+    if (cmd === 'sp_play' || cmd === 'sp_list') { if (spot.ok()) { if (cmd === 'sp_list') spot.playlist(); else spot.play(); S.spSonando = true; S.spLista = true; } else spSigue(); return; }
+    if (cmd === 'sp_pause') { spPausa(); return; }
+    if (cmd === 'sp_next') { if (spot.ok()) spot.next(); else plSiguiente(); return; }
     if (cmd === 'empezar' || (cmd === 'next' && S.pre)) { if (S.M && !S.started) start(0, false); return; }
     if (!S.started || S.final) return;
     if (cmd === 'pause') pause();
@@ -905,7 +915,7 @@
       l: G.kind === 'rosco' ? G.item.l : '', modo: G.kind === 'rosco' ? G.item.modo : '', def: G.kind === 'rosco' ? G.item.def : G.item.pregunta,
       opciones: G.opts, r: G.rev ? G.right : '', ans: Object.keys(G.ans), res: G.rev ? G.res : null } : null;
     const pl = Object.entries(S.players).map(([tok, p]) => ({ tok, name: p.name, av: p.av || '', pts: p.pts || 0, rosco: p.rosco || {} }));
-    NET.sendSt({ k: 'tv', sp: spot.ok() ? (S.spEstado || {}) : null, started: S.started, auto: S.pre ? S.auto : 0, si: S.si, paused: S.paused, final: S.final || '', tm: S.tm, steps: S.steps.map(s => s.label), cur: st.t || '', g, pl, letters: ROSCO.map(x => x.l) });
+    NET.sendSt({ k: 'tv', sp: spot.ok() ? (S.spEstado || {}) : hayLocal() ? { tema: plList.length ? sinExt(plList[plI % plList.length].name) : '', de: 'playlist local', suena: !plA.paused } : null, started: S.started, auto: S.pre ? S.auto : 0, si: S.si, paused: S.paused, final: S.final || '', tm: S.tm, steps: S.steps.map(s => s.label), cur: st.t || '', g, pl, letters: ROSCO.map(x => x.l) });
   }
   setInterval(() => { if (S.role === 'tv') publish(); }, 2500);
   setInterval(async () => { if (S.role === 'tv' && spot.ok()) { S.spEstado = (await spot.estado()) || {}; } }, 5000);
@@ -1007,7 +1017,7 @@
     return `${header('Preparación de la tele')}
       <div class="card"><h2>1 · Cargá las carpetas</h2>
         <div class="row"><label class="btn gold file">📂 "juego navideño"<input type="file" data-dir="1" webkitdirectory directory multiple></label><label class="btn gold file">📂 "juego nochevieja"<input type="file" data-dir="1" webkitdirectory directory multiple></label></div>
-        ${M ? `<p class="small ok">✔ ${M.people.length} de ${NOCHE.length} personajes con tema: ${M.people.map(p => esc(p.show)).join(', ') || '—'} · momento cómico: ${M.com && M.com.songs.length ? `✔ ${M.com.songs.length} tema${M.com.songs.length > 1 ? 's' : ''}, ${M.com.fotos.length} fotos y ${M.com.vids.length} videos` : M.video ? '✔ ' + esc(M.video.name) : '<span class="bad">falta (carpeta "video comico")</span>'} · ${M.fotosAnio.length} fotos para el cierre · placa ${M.logo ? '✔' : '—'} / música ${M.son ? '✔' : '—'} · fotos del rosco: ${Object.keys(M.rosco).length ? Object.keys(M.rosco).sort().join(' ') : '—'}</p>` : '<p class="small muted">Hay que elegirlas cada vez que abrís la página en esta compu.</p>'}
+        ${M ? `<p class="small ok">✔ ${M.people.length} de ${NOCHE.length} personajes con tema: ${M.people.map(p => esc(p.show)).join(', ') || '—'} · 🎧 playlist local: ${M.playlist && M.playlist.length ? '✔ ' + M.playlist.length + ' temas' : '—'} · momento cómico: ${M.com && M.com.songs.length ? `✔ ${M.com.songs.length} tema${M.com.songs.length > 1 ? 's' : ''}, ${M.com.fotos.length} fotos y ${M.com.vids.length} videos` : M.video ? '✔ ' + esc(M.video.name) : '<span class="bad">falta (carpeta "video comico")</span>'} · ${M.fotosAnio.length} fotos para el cierre · placa ${M.logo ? '✔' : '—'} / música ${M.son ? '✔' : '—'} · fotos del rosco: ${Object.keys(M.rosco).length ? Object.keys(M.rosco).sort().join(' ') : '—'}</p>` : '<p class="small muted">Hay que elegirlas cada vez que abrís la página en esta compu.</p>'}
         <p class="small">Rosco: <b>${ROSCO.length}</b> letras · Preguntas familiares: <b>${FAMILIA_Q.length}</b> · Conexión: ${NET.ok ? '<span class="ok">✔ lista para los celulares</span>' : '<span class="bad">📡 conectando…</span>'} <span class="small muted">(${['peer', 'mq0', 'mq1'].map((w, i) => ['directa', 'servidor 1', 'servidor 2'][i] + (NET.ways[w] ? ' ✔' : ' ✗')).join(' · ')})</span></p>
         ${!M ? '<button class="btn sec" data-act="sinCarpetas">🧪 Probar sin carpetas (solo rosco y preguntas)</button>' : ''}</div>
       <div class="card"><h2>2 · Medianoche y control</h2>
