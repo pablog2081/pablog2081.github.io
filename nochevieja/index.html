@@ -630,8 +630,9 @@
   // ---------- Spotify (Web API con PKCE, sin servidor) ----------
   // Se conecta desde la compu de la tele. Necesita: Spotify Premium, la app de Spotify abierta en esa compu
   // y una app de Spotify for Developers con esta página como Redirect URI.
+  const SP_CID = '474d7aab46c943c4b14d7bfb0838429c';   // app "Nochevieja Grosselli" en Spotify for Developers
   const spot = (() => {
-    const REDIR = location.origin + location.pathname;
+    const REDIR = location.origin + location.pathname.replace(/index\.html$/, '');
     const SC = 'user-read-playback-state user-modify-playback-state';
     let tok = store.get('sp_tok', null);
     const b64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -651,13 +652,13 @@
     async function back() {
       const q = new URLSearchParams(location.search), code = q.get('code');
       if (!code || q.get('state') !== 'tele') return false;
-      try { await tokenReq({ client_id: store.get('sp_cid', ''), grant_type: 'authorization_code', code, redirect_uri: REDIR, code_verifier: store.get('sp_ver', '') }); } catch (e) { S.spErr = 'No se pudo conectar con Spotify'; }
+      try { await tokenReq({ client_id: store.get('sp_cid', '') || SP_CID, grant_type: 'authorization_code', code, redirect_uri: REDIR, code_verifier: store.get('sp_ver', '') }); } catch (e) { S.spErr = 'No se pudo conectar con Spotify'; }
       history.replaceState(null, '', REDIR + '?tele');
       return true;
     }
     async function access() {
       if (!tok) return null;
-      if (Date.now() > tok.exp && tok.r) { try { await tokenReq({ client_id: store.get('sp_cid', ''), grant_type: 'refresh_token', refresh_token: tok.r }); } catch (e) { return null; } }
+      if (Date.now() > tok.exp && tok.r) { try { await tokenReq({ client_id: store.get('sp_cid', '') || SP_CID, grant_type: 'refresh_token', refresh_token: tok.r }); } catch (e) { return null; } }
       return tok.a;
     }
     async function api(method, path, body) {
@@ -1028,7 +1029,7 @@
         <div class="spbox"><b>🎧 Spotify</b> ${spot.ok() ? `<span class="ok">✔ conectado</span> <button class="link" data-act="spSalir">desconectar</button>
             <div class="row" style="justify-content:flex-start;align-items:center;margin-top:6px"><span>Playlist</span><input type="text" id="spList" value="${esc(S.spList)}" placeholder="https://open.spotify.com/playlist/…" style="flex:1;min-width:220px"><button class="btn sec" data-act="spProbar">▶ Probar</button></div>
             <p class="small muted">Suena antes de que empiece el show y otra vez cuando termina. Se pausa durante el show, en la placa de los 10 minutos y en la cuenta regresiva, y vuelve con ¡Feliz Año Nuevo! Desde el control la podés pausar o pasar de tema.</p>`
-          : `<div class="row" style="justify-content:flex-start;align-items:center;margin-top:6px"><input type="text" id="spCid" value="${esc(store.get('sp_cid', ''))}" placeholder="Client ID de tu app de Spotify" style="flex:1;min-width:220px"><button class="btn sec" data-act="spConectar">Conectar Spotify</button></div>
+          : `<div class="row" style="justify-content:flex-start;align-items:center;margin-top:6px"><input type="text" id="spCid" value="${esc(store.get('sp_cid', '') || SP_CID)}" placeholder="Client ID de tu app de Spotify" style="flex:1;min-width:220px"><button class="btn sec" data-act="spConectar">Conectar Spotify</button></div>
             <p class="small muted">En developer.spotify.com, en tu app, agregá como Redirect URI: <b>${esc(location.origin + location.pathname)}</b>. Hace falta Spotify Premium y tener la app de Spotify abierta en esta compu.</p>`}
           ${S.spErr ? `<p class="small bad">${esc(S.spErr)}</p>` : ''}</div>
         <p>🎛️ Código para el control remoto: <b style="font-size:1.6rem;color:var(--gold);letter-spacing:.15em">${esc(S.pin)}</b></p>
