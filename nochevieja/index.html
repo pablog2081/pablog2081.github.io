@@ -266,7 +266,7 @@
   if (store.get('ver', '') !== VERSION) { ['players', 'wheel', 'si', 'me'].forEach(k => { try { localStorage.removeItem(PFX + k); } catch (e) { /* nada */ } }); store.set('ver', VERSION); }
   const S = { role: ROL_URL || store.get('role', null), files: [], M: null, steps: [], si: 0, started: false, paused: false, tok: 0, room: null,
     players: store.get('players', {}), pin: store.get('pin', String(1000 + Math.floor(Math.random() * 9000))), tm: 0, midnight: store.get('midnight', '00:00'), ensayo: false,
-    me: store.get('me', null), spList: store.get('sp_list', ''), finShow: store.get('finShow', '23:30'), rsecs: store.get('rsecs', RSECS), qsecs: store.get('qsecs', QSECS), tv: null, tvAt: 0, remPin: store.get('rempin', ''), myAns: {} };
+    me: store.get('me', null), spList: store.get('sp_list', ''), finShow: store.get('finShow', '23:30'), rsecs: store.get('rsecs', RSECS), qsecs: store.get('qsecs', QSECS), tv: null, tvAt: 0, remPin: store.get('rempin', ''), myAns: {}, lastSeen: {} };
   if (BC) { S.pin = '1234'; if (S.role === 'remote' && !S.remPin) S.remPin = '1234'; }
   store.set('pin', S.pin);
 
@@ -799,23 +799,34 @@
 
   // ---------- conexión: celulares ↔ tele ----------
   // En GitHub Pages: PeerJS (WebRTC); la tele es el centro. En la prueba de Claude: BroadcastChannel entre los 3 paneles.
-  const NET = { ok: false, sendAct: () => {}, sendSt: () => {} };
-  const emitAct = d => NET.sendAct(d);
-  function netStatus(ok) { NET.ok = ok; render(); }
+  // ---------- conexión: varios caminos a la vez (PeerJS directo + 2 servidores MQTT), con mensajes sin repetir ----------
+  const MYID = Math.random().toString(36).slice(2, 12);
+  const NET = { ok: false, ways: {}, seen: new Set(), sendAct: () => {}, sendSt: () => {} };
+  const MQ_URLS = URLQ.get('mqtt') ? [URLQ.get('mqtt')] : ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
+  const MQ_TOP = 'grosselli-dupont/' + ROOMID;
+  const emitAct = d => { const env = { id: MYID + '-' + Math.random().toString(36).slice(2, 9), from: MYID, d }; NET.sendAct(env); };
+  function netStatus(way, ok) { if (typeof way === 'boolean') { ok = way; way = 'bc'; } NET.ways[way] = ok; NET.ok = Object.values(NET.ways).some(Boolean); render(); }
+  function onEnv(env) {                                   // la tele recibe un mensaje de un celu / control
+    if (!env || !env.d) return;
+    if (env.id) { if (NET.seen.has(env.id)) return; NET.seen.add(env.id); if (NET.seen.size > 3000) NET.seen = new Set([...NET.seen].slice(-1500)); }
+    S.lastSeen[env.from] = Date.now();
+    onActMsg(env.d, env.from);
+  }
+  function onStEnv(d) { if (!d || (d.to && d.to !== MYID)) return; onStMsg(d); }
   function onActMsg(d, from) {
     if (S.role !== 'tv' || !d) return;
-    if (d.k === 'remote') { if (String(d.pin) === S.pin) { command(String(d.cmd || ''), d.arg); NET.sendSt({ k: 'ack', cmd: String(d.cmd || ''), at: Date.now() }); publish(); } else (NET.sendTo || NET.sendSt)({ k: 'pinbad' }, from); return; }
+    if (d.k === 'remote') { if (String(d.pin) === S.pin) { command(String(d.cmd || ''), d.arg); NET.sendSt({ k: 'ack', cmd: String(d.cmd || ''), at: Date.now() }); publish(); } else NET.sendSt({ k: 'pinbad', to: from }); return; }
     if (d.k === 'join' && typeof d.tok === 'string' && d.tok.length < 40) {
       const name = String(d.name || '').trim().slice(0, 24); if (!name) return;
       const av = CHARS.some(c => c.id === d.av) ? d.av : '';
-      if (av && Object.entries(S.players).some(([t, o]) => t !== d.tok && o.av === av && o.on && conectado(o.peer))) { NET.sendSt({ k: 'joinbad', tok: d.tok }); return; }   // personaje ocupado por otro celu conectado
+      if (av && Object.entries(S.players).some(([t, o]) => t !== d.tok && o.av === av && o.on && conectado(o.peer))) { NET.sendSt({ k: 'joinbad', tok: d.tok, to: from }); return; }   // personaje ocupado por otro celu conectado
       for (const [t, o] of Object.entries(S.players)) if (t !== d.tok && av && o.av === av) delete S.players[t];   // el mismo personaje desde otro celu: queda el nuevo
       const p = S.players[d.tok] = S.players[d.tok] || { name, pts: 0, rosco: {} };
       p.name = name; p.av = av; p.on = true; p.peer = from; savePlayers(); publish(); render(); return;
     }
     if (d.k === 'ans' && !S.players[d.tok] && d.name) { const av = CHARS.some(c => c.id === d.av) ? d.av : ''; S.players[d.tok] = { name: String(d.name).slice(0, 24), av, pts: 0, rosco: {}, on: true, peer: from }; savePlayers(); }
     if (d.k === 'ans' && S.players[d.tok]) { onAnswer(d.tok, d.v); return; }
-    if (d.k === 'hello') publish();
+    if (d.k === 'hello' || d.k === 'ping') { if (d.k === 'hello') publish(); return; }
   }
   function onStMsg(d) {
     if (!d || S.role === 'tv') return;
@@ -825,51 +836,70 @@
     if (d.k === 'joinbad' && S.role === 'player' && S.me && d.tok === S.me.tok) { S.me = null; store.set('me', null); S.joinErr = 'Ese personaje ya lo eligió otro celular. Elegí otro.'; render(); }
     if (d.k === 'tv' && S.role === 'player' && S.me && d.pl && !d.pl.some(p => p.tok === S.me.tok) && Date.now() - (S.rejoinAt || 0) > 4000) { S.rejoinAt = Date.now(); emitAct({ k: 'join', tok: S.me.tok, name: S.me.name, av: S.me.av || '' }); }
   }
-  function conectado(peer) { if (BC || !NET.conns) return true; for (const c of NET.conns) if (c.peer === peer && c.open) return true; return false; }
+  function conectado(from) { return BC || Date.now() - (S.lastSeen[from] || 0) < 20000; }
   function hello() { emitAct({ k: 'hello' }); if (S.role === 'player' && S.me) emitAct({ k: 'join', tok: S.me.tok, name: S.me.name, av: S.me.av || '' }); }
   function netInit() {
     if (NET.started || !S.role) return; NET.started = true;
     if (BC) {
-      const ch = new BroadcastChannel('nv-prueba'), id = Math.random().toString(36).slice(2);
-      ch.onmessage = e => { const m = e.data || {}; if (m.t === 'act') onActMsg(m.d, m.from); else if (m.t === 'st') onStMsg(m.d); };
-      NET.sendAct = d => ch.postMessage({ t: 'act', d, from: id });
+      const ch = new BroadcastChannel('nv-prueba');
+      ch.onmessage = e => { const m = e.data || {}; if (m.t === 'act') { if (S.role === 'tv') onEnv(m.d); } else if (m.t === 'st') { if (S.role !== 'tv') onStEnv(m.d); } };
+      NET.sendAct = env => ch.postMessage({ t: 'act', d: env });
       NET.sendSt = d => ch.postMessage({ t: 'st', d });
-      netStatus(true); hello(); return;
+      netStatus('bc', true); hello(); return;
     }
+    const acts = [], sts = [];
+    NET.sendAct = env => acts.forEach(f => f(env));
+    NET.sendSt = d => sts.forEach(f => f(d));
+    // 1) PeerJS (directo)
     const sc = document.createElement('script');
     sc.src = POPTS ? 'peerjs.min.js' : 'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';
-    sc.onload = () => (S.role === 'tv' ? hostPeer() : clientPeer());
-    sc.onerror = () => netStatus(false);
+    sc.onload = () => (S.role === 'tv' ? hostPeer(sts) : clientPeer(acts));
+    sc.onerror = () => netStatus('peer', false);
     document.head.appendChild(sc);
+    // 2) MQTT (servidores de mensajes públicos)
+    const sm = document.createElement('script');
+    sm.src = URLQ.get('mqttjs') || 'https://cdn.jsdelivr.net/npm/mqtt@5/dist/mqtt.min.js';
+    sm.onload = () => MQ_URLS.forEach((u, i) => mqttWay(u, 'mq' + i, acts, sts));
+    document.head.appendChild(sm);
+    if (S.role !== 'tv') setInterval(() => { if (NET.ok) emitAct({ k: 'ping', tok: S.me && S.me.tok }); }, 6000);
   }
-  function hostPeer() {
+  function mqttWay(url, way, acts, sts) {
+    let c;
+    try { c = window.mqtt.connect(url, { clientId: 'nv' + MYID + way, reconnectPeriod: 3000, connectTimeout: 8000, clean: true, keepalive: 30 }); } catch (e) { netStatus(way, false); return; }
+    const sub = S.role === 'tv' ? MQ_TOP + '/act' : MQ_TOP + '/st';
+    c.on('connect', () => { c.subscribe(sub, { qos: 0 }); netStatus(way, true); if (S.role === 'tv') publish(); else hello(); });
+    c.on('close', () => netStatus(way, false)); c.on('offline', () => netStatus(way, false)); c.on('error', () => {});
+    c.on('message', (t, buf) => { let m; try { m = JSON.parse(String(buf)); } catch (e) { return; } if (S.role === 'tv') onEnv(m); else onStEnv(m); });
+    if (S.role === 'tv') sts.push(d => { if (c.connected) c.publish(MQ_TOP + '/st', JSON.stringify(d), { qos: 0 }); });
+    else acts.push(env => { if (c.connected) c.publish(MQ_TOP + '/act', JSON.stringify(env), { qos: 0 }); });
+  }
+  function hostPeer(sts) {
     const p = new Peer(ROOMID, POPTS); NET.conns = new Set(); NET.peer = p;
-    p.on('open', () => netStatus(true));
+    p.on('open', () => netStatus('peer', true));
     p.on('connection', c => {
       c.on('open', () => { NET.conns.add(c); publish(); });
-      c.on('data', d => onActMsg(d, c.peer));
-      c.on('close', () => { NET.conns.delete(c); for (const pl of Object.values(S.players)) if (pl.peer === c.peer) pl.on = false; });
+      c.on('data', d => onEnv(d));
+      c.on('close', () => { NET.conns.delete(c); });
       c.on('error', () => {});
     });
-    p.on('disconnected', () => { try { p.reconnect(); } catch (e) { /* nada */ } });
-    p.on('error', e => { if (e.type === 'unavailable-id') { netStatus(false); p.destroy(); setTimeout(hostPeer, 4000); } else if (e.type === 'network' || e.type === 'server-error') { netStatus(false); setTimeout(() => { try { p.reconnect(); } catch (x) { /* nada */ } }, 3000); } });
-    NET.sendSt = d => { for (const c of NET.conns) if (c.open) { try { c.send(d); } catch (e) { /* nada */ } } };
-    NET.sendTo = (d, peer) => { for (const c of NET.conns) if (c.open && c.peer === peer) { try { c.send(d); } catch (e) { /* nada */ } } };
+    p.on('disconnected', () => { netStatus('peer', false); try { p.reconnect(); } catch (e) { /* nada */ } });
+    p.on('error', e => { if (e.type === 'unavailable-id') { netStatus('peer', false); p.destroy(); setTimeout(() => hostPeer(sts), 4000); } else if (e.type === 'network' || e.type === 'server-error') { netStatus('peer', false); setTimeout(() => { try { p.reconnect(); } catch (x) { /* nada */ } }, 3000); } });
+    if (!NET.peerSt) { NET.peerSt = true; sts.push(d => { for (const c of (NET.conns || [])) if (c.open) { try { c.send(d); } catch (e) { /* nada */ } } }); }
   }
-  function clientPeer() {
+  function clientPeer(acts) {
     const p = POPTS ? new Peer(POPTS) : new Peer(); NET.peer = p;
     const connect = () => {
       if (NET.c && NET.c.open) return;
       const c = p.connect(ROOMID, { reliable: true });
-      c.on('open', () => { NET.c = c; netStatus(true); hello(); });
-      c.on('data', d => onStMsg(d));
-      c.on('close', () => { netStatus(false); setTimeout(connect, 2000); });
+      c.on('open', () => { NET.c = c; netStatus('peer', true); hello(); });
+      c.on('data', d => onStEnv(d));
+      c.on('close', () => { netStatus('peer', false); setTimeout(connect, 2000); });
       c.on('error', () => {});
     };
     p.on('open', connect);
     p.on('disconnected', () => { try { p.reconnect(); } catch (e) { /* nada */ } });
-    p.on('error', e => { if (e.type === 'peer-unavailable') { netStatus(false); setTimeout(connect, 3000); } });
-    NET.sendAct = d => { if (NET.c && NET.c.open) { try { NET.c.send(d); } catch (e) { /* nada */ } } };
+    p.on('error', e => { if (e.type === 'peer-unavailable') { netStatus('peer', false); setTimeout(connect, 3000); } });
+    acts.push(env => { if (NET.c && NET.c.open) { try { NET.c.send(env); } catch (e) { /* nada */ } } });
     setInterval(() => { if (!(NET.c && NET.c.open) && p.open) connect(); }, 6000);
   }
   function publish() {
@@ -982,7 +1012,7 @@
       <div class="card"><h2>1 · Cargá las carpetas</h2>
         <div class="row"><label class="btn gold file">📂 "juego navideño"<input type="file" data-dir="1" webkitdirectory directory multiple></label><label class="btn gold file">📂 "juego nochevieja"<input type="file" data-dir="1" webkitdirectory directory multiple></label></div>
         ${M ? `<p class="small ok">✔ ${M.people.length} de ${NOCHE.length} personajes con tema: ${M.people.map(p => esc(p.show)).join(', ') || '—'} · momento cómico: ${M.com && M.com.songs.length ? `✔ ${M.com.songs.length} tema${M.com.songs.length > 1 ? 's' : ''}, ${M.com.fotos.length} fotos y ${M.com.vids.length} videos` : M.video ? '✔ ' + esc(M.video.name) : '<span class="bad">falta (carpeta "video comico")</span>'} · ${M.fotosAnio.length} fotos para el cierre · placa ${M.logo ? '✔' : '—'} / música ${M.son ? '✔' : '—'} · fotos del rosco: ${Object.keys(M.rosco).length ? Object.keys(M.rosco).sort().join(' ') : '—'}</p>` : '<p class="small muted">Hay que elegirlas cada vez que abrís la página en esta compu.</p>'}
-        <p class="small">Rosco: <b>${ROSCO.length}</b> letras · Preguntas familiares: <b>${FAMILIA_Q.length}</b> · Conexión: ${NET.ok ? '<span class="ok">✔ lista para los celulares</span>' : '<span class="bad">📡 conectando…</span>'}</p>
+        <p class="small">Rosco: <b>${ROSCO.length}</b> letras · Preguntas familiares: <b>${FAMILIA_Q.length}</b> · Conexión: ${NET.ok ? '<span class="ok">✔ lista para los celulares</span>' : '<span class="bad">📡 conectando…</span>'} <span class="small muted">(${['peer', 'mq0', 'mq1'].map((w, i) => ['directa', 'servidor 1', 'servidor 2'][i] + (NET.ways[w] ? ' ✔' : ' ✗')).join(' · ')})</span></p>
         ${!M ? '<button class="btn sec" data-act="sinCarpetas">🧪 Probar sin carpetas (solo rosco y preguntas)</button>' : ''}</div>
       <div class="card"><h2>2 · Medianoche y control</h2>
         <div class="row" style="justify-content:flex-start;align-items:center"><span>La cuenta regresiva termina a las</span><input type="time" id="mid" value="${esc(S.midnight)}" style="width:150px"></div>
