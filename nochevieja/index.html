@@ -195,13 +195,14 @@
   .cuenta .n { font-family: Georgia, serif; font-size: 50vh; line-height: 1; color: var(--gold); text-shadow: 0 0 80px rgba(242,193,78,.9); animation: beat 1s ease-out infinite; }
   @keyframes beat { from { transform: scale(1.25); opacity: .4; } to { transform: scale(1); opacity: 1; } }
   .cuenta .s { font-size: 5vh; }
-  .cuenta .cfila { display: flex; align-items: center; justify-content: center; gap: 5vw; }
-  .cuenta .cfoto { position: relative; height: 66vh; display: flex; flex-direction: column; align-items: center; justify-content: center; }
-  .cuenta .cfoto img { height: 60vh; width: auto; max-width: 56vw; border-radius: 3vh; border: 1vh solid var(--gold); box-shadow: 0 0 6vh rgba(242,193,78,.7); animation: pop .5s ease-out; object-fit: contain; background: #000; }
-  .cuenta .cfoto img[src=""], .cuenta .cfoto img:not([src]) { display: none; }
-  .cuenta .cname { margin-top: 1.5vh; font-family: Georgia, serif; font-size: 5.5vh; color: #fff; text-shadow: 0 0 6px #000; }
-  .cuenta .cfila .n { font-size: 44vh; }
-  .cuenta .s { margin-top: -2vh; }
+  .cuenta { background: #000 !important; }
+  .cuenta .ctit { position: absolute; top: 2vh; left: 0; right: 0; text-align: center; font-family: Georgia, serif; font-size: 8vh; color: var(--gold); text-shadow: 0 0 8px #000, 0 0 4vh rgba(242,193,78,.6); z-index: 2; }
+  .cuenta #fxc { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .cuenta .cfoto { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 12vh 0 9vh; }
+  .cuenta .cfoto img { height: 72vh; width: auto; max-width: 88vw; object-fit: contain; border-radius: 2vh; border: .8vh solid var(--gold); box-shadow: 0 0 8vh rgba(242,193,78,.6); animation: pop .45s ease-out; background: #000; position: relative; }
+  .cuenta .cfoto img:not([src]) { display: none; }
+  .cuenta > .n { position: absolute; right: 3vw; bottom: 0; font-size: 34vh; line-height: 1; z-index: 2; text-shadow: 0 0 4vh #000, 0 0 10vh rgba(242,193,78,.9); }
+  .cuenta .cname { position: absolute; left: 0; right: 0; bottom: 1.5vh; text-align: center; font-family: Georgia, serif; font-size: 7vh; color: #fff; text-shadow: 0 0 8px #000, 0 0 3vh #000; z-index: 2; }
   .preshow { position: absolute; left: 50%; top: 6vh; transform: translateX(-50%); z-index: 7; text-align: center; background: rgba(4,8,28,.72); border-radius: 3vh; padding: 2vh 4vw; }
   .preshow img { height: 12vh; }
   .preshow h2 { margin: .5vh 0 0; font-family: Georgia, serif; font-size: 7vh; color: var(--gold); text-shadow: 0 0 6px #000; }
@@ -709,8 +710,8 @@
     if (left <= 10500 && left > 0 && !S.final) {
       S.final = 'cuenta'; S.paused = false; pausaEl.hidden = true;
       clearStage(); $('#qrbox').hidden = true;
-      over.innerHTML = `<div class="cuenta"><div class="cfila"><div class="cfoto"><img id="cimg" alt=""><div class="cname" id="cname"></div></div><div class="n" id="cn">10</div></div><div class="s">¡Se va el 2026!</div></div>`;
-      cuentaFoto(10);
+      over.innerHTML = `<div class="cuenta"><canvas id="fxc"></canvas><div class="ctit">¡Se va el 2026!</div><div class="cfoto"><img id="cimg" alt=""></div><div class="n" id="cn">10</div><div class="cname" id="cname"></div></div>`;
+      cuentaFoto(10); fireworks($('#fxc'), 'cuenta');
       publish();
     }
     if (S.final === 'cuenta') {
@@ -720,13 +721,13 @@
     }
   }
   // Fotos de la cuenta regresiva: 10 y 9 de la carpeta "cuenta", del 8 al 1 los personajes
-  const CUENTA_PJ = { 8: ['eltiodupont', 'El tío Dupont'], 7: ['cachatelto', 'Cachaleto'], 6: ['abuelita', 'Abuelita'], 5: ['ladotora', 'La Dotora'], 4: ['tuchi', 'Tuchi'], 3: ['latila', 'La Tila'], 2: ['karatekid', 'Karate Kid'], 1: ['tripis', 'Tripis'] };
+  const CUENTA_PJ = { 10: ['', 'El Diez'], 9: ['', 'Las abuelas'], 8: ['eltiodupont', 'El tío Dupont'], 7: ['cachatelto', 'Cachaleto'], 6: ['abuelita', 'Abuelita'], 5: ['ladotora', 'La Dotora'], 4: ['tuchi', 'Tuchi'], 3: ['latila', 'La Tila'], 2: ['karatekid', 'Karate Kid'], 1: ['tripis', 'Tripis'] };
   function cuentaFoto(n) {
     const img = $('#cimg'), nm = $('#cname'); if (!img) return;
     const f = S.M && S.M.cuenta && S.M.cuenta[n], pj = CUENTA_PJ[n];
-    const src = f ? U(f) : pj ? 'personajes/' + pj[0] + '.jpg' : '';
+    const src = f ? U(f) : pj && pj[0] ? 'personajes/' + pj[0] + '.jpg' : '';
     if (src) { img.src = src; img.style.animation = 'none'; void img.offsetWidth; img.style.animation = ''; } else img.removeAttribute('src');
-    if (nm) nm.textContent = pj && !f ? pj[1] : '';
+    if (nm) nm.textContent = pj ? pj[1] : '';
   }
   function avisoMenos10() {
     const eraPausa = S.paused; if (!eraPausa) pause(); pausaEl.hidden = true;
@@ -791,12 +792,12 @@
     fireworks();
     publish();
   }
-  function fireworks() {
-    const c = $('#fx'), x = c.getContext('2d'); let parts = [];
+  function fireworks(c, modo) {
+    c = c || $('#fx'); const x = c.getContext('2d'); let parts = []; const cta = modo === 'cuenta';
     const fit = () => { c.width = innerWidth; c.height = innerHeight; }; fit(); addEventListener('resize', fit);
-    const burst = () => { const cx = Math.random() * c.width, cy = c.height * (S.postal ? .04 + Math.random() * .2 : .15 + Math.random() * .4), hue = Math.floor(Math.random() * 360); for (let i = 0; i < 90; i++) { const a = Math.random() * Math.PI * 2, s = 2 + Math.random() * 5; parts.push({ x: cx, y: cy, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 1, hue }); } boom(); };
-    let n = 0; const iv = setInterval(() => { burst(); if (++n > 60) clearInterval(iv); }, 700);
-    (function loop() { x.clearRect(0, 0, c.width, c.height); parts = parts.filter(p => p.life > 0); for (const p of parts) { p.x += p.vx; p.y += p.vy; p.vy += .06; p.vx *= .99; p.life -= .012; x.fillStyle = `hsla(${p.hue},100%,65%,${p.life})`; x.beginPath(); x.arc(p.x, p.y, 2.6, 0, 7); x.fill(); } requestAnimationFrame(loop); })();
+    const burst = () => { const cx = Math.random() * c.width, cy = c.height * (cta ? .08 + Math.random() * .8 : S.postal ? .04 + Math.random() * .2 : .15 + Math.random() * .4), hue = Math.floor(Math.random() * 360); for (let i = 0; i < 90; i++) { const a = Math.random() * Math.PI * 2, s = 2 + Math.random() * 5; parts.push({ x: cx, y: cy, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 1, hue }); } boom(); };
+    let n = 0; const iv = setInterval(() => { if (!document.contains(c)) { clearInterval(iv); return; } burst(); if (cta) burst(); if (++n > 60) clearInterval(iv); }, cta ? 450 : 700);
+    (function loop() { x.clearRect(0, 0, c.width, c.height); parts = parts.filter(p => p.life > 0); for (const p of parts) { p.x += p.vx; p.y += p.vy; p.vy += .06; p.vx *= .99; p.life -= .012; x.fillStyle = `hsla(${p.hue},100%,65%,${p.life})`; x.beginPath(); x.arc(p.x, p.y, 2.6, 0, 7); x.fill(); } if (document.contains(c)) requestAnimationFrame(loop); })();
   }
 
   // ---------- control ----------
