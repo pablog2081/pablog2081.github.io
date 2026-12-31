@@ -192,7 +192,7 @@
   .preshow img { height: 12vh; }
   .preshow h2 { margin: .5vh 0 0; font-family: Georgia, serif; font-size: 7vh; color: var(--gold); text-shadow: 0 0 6px #000; }
   .preshow p { margin: 0; font-size: 3.4vh; font-family: Georgia, serif; }
-  .espera { position: absolute; left: 50%; bottom: 4vh; transform: translateX(-50%); z-index: 7; background: rgba(0,0,0,.7); border: 3px solid var(--gold); border-radius: 999px; padding: 1vh 3vw; font-size: 4.2vh; font-family: Georgia, serif; white-space: nowrap; }
+  .espera { position: absolute; left: 50%; bottom: 11vh; transform: translateX(-50%); z-index: 7; background: rgba(0,0,0,.7); border: 3px solid var(--gold); border-radius: 999px; padding: 1vh 3vw; font-size: 4.2vh; font-family: Georgia, serif; white-space: nowrap; }
   .espera b { color: var(--gold); }
   .feliz { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2vh; text-align: center; background: radial-gradient(ellipse 62% 58% at center, rgba(4,8,28,.78), rgba(4,8,28,.45) 70%, rgba(4,8,28,.15)); }
   .feliz h2 { margin: 0; font-family: Georgia, serif; font-size: 14vh; color: var(--gold); text-shadow: 0 0 6px #000, 0 6px 30px rgba(0,0,0,.95); animation: pop 1s ease-out; line-height: 1; }
@@ -728,7 +728,7 @@
     if (!BC) { try { document.documentElement.requestFullscreen().catch(() => {}); } catch (x) { /* nada */ } }
     try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(l => { S.lock = l; }).catch(() => {}); } catch (x) { /* nada */ }
     try { const a = ac(); if (a) a.resume(); } catch (x) { /* nada */ }
-    app.hidden = true; show.hidden = false; clearStage();
+    app.hidden = true; show.hidden = false; clearStage(); $('#qrbox').hidden = false;   // QR en el rincón para que se anoten
     const M = S.M, all = shuffle([].concat(M.fotosAnio, ...M.people.map(p => p.fotos))).slice(0, 80);
     slideShow(all, 7000);
     over.innerHTML = `<div class="preshow"><img src="escudo.png" alt=""><h2>La gran Nochevieja</h2><p>de la familia Grosselli y Dupont</p></div>
