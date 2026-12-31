@@ -776,9 +776,13 @@
   function resume() { if (!S.paused) return; S.paused = false; pausaEl.hidden = true; if (S.vozOn) voz.play().catch(() => {}); else if (S.musOn) mus.play().catch(() => {}); if (S.vid && document.contains(S.vid)) S.vid.play().catch(() => {}); if (slv.classList.contains('on')) slv.play().catch(() => {}); lastT = performance.now(); publish(); }
   function command(cmd, arg) {
     if (cmd === 'reiniciar') { if (S.M) { S.si = 0; store.set('si', 0); start(0, S.ensayo); } return; }
-    if (cmd === 'sp_play' || cmd === 'sp_list') { if (spot.ok()) { if (cmd === 'sp_list') spot.playlist(); else spot.play(); S.spSonando = true; S.spLista = true; } else spSigue(); return; }
-    if (cmd === 'sp_pause') { spPausa(); return; }
-    if (cmd === 'sp_next') { if (spot.ok()) spot.next(); else plSiguiente(); return; }
+    const enMusica = !S.started || S.pre || S.final === 'feliz' || (S.steps[S.si] && S.steps[S.si].t === 'espera' && !S.cuentaLoc);
+    if ((cmd === 'pause' || cmd === 'resume') && enMusica && (spot.ok() || hayLocal())) cmd = cmd === 'pause' ? 'sp_pause' : 'sp_play';
+    if (cmd === 'sp_play' || cmd === 'sp_list') { if (spot.ok()) { S.spSonando = true; S.spLista = true; S.spErr = ''; return cmd === 'sp_list' ? spot.playlist().then(() => (S.spErr ? null : {})) : spot.play(); } spSigue(); return; }
+    if (cmd === 'sp_pause' && S.spEstado) S.spEstado.suena = false;
+    if ((cmd === 'sp_play' || cmd === 'sp_list') && S.spEstado) S.spEstado.suena = true;
+    if (cmd === 'sp_pause') { const r = spot.ok() ? spot.pause() : null; plA.pause(); S.spSonando = false; return r || undefined; }
+    if (cmd === 'sp_next') { if (spot.ok()) return spot.next(); plSiguiente(); return; }
     if (cmd === 'empezar' || (cmd === 'next' && S.pre)) { if (S.M && !S.started) start(0, false); return; }
     if (!S.started || S.final) return;
     if (cmd === 'pause') pause();
@@ -822,7 +826,13 @@
   function onStEnv(d) { if (!d || (d.to && d.to !== MYID)) return; onStMsg(d); }
   function onActMsg(d, from) {
     if (S.role !== 'tv' || !d) return;
-    if (d.k === 'remote') { if (String(d.pin) === S.pin) { command(String(d.cmd || ''), d.arg); NET.sendSt({ k: 'ack', cmd: String(d.cmd || ''), at: Date.now() }); publish(); } else NET.sendSt({ k: 'pinbad', to: from }); return; }
+    if (d.k === 'remote') {
+      if (String(d.pin) !== S.pin) { NET.sendSt({ k: 'pinbad', to: from }); return; }
+      const cmd = String(d.cmd || ''), r = command(cmd, d.arg);
+      if (r && r.then) r.then(x => NET.sendSt({ k: 'ack', cmd, at: Date.now(), err: x ? '' : (S.spErr || 'Spotify no respondió: fijate que la app de Spotify esté abierta en la compu de la tele') }));
+      else NET.sendSt({ k: 'ack', cmd, at: Date.now() });
+      publish(); return;
+    }
     if (d.k === 'join' && typeof d.tok === 'string' && d.tok.length < 40) {
       const name = String(d.name || '').trim().slice(0, 24); if (!name) return;
       const av = CHARS.some(c => c.id === d.av) ? d.av : '';
@@ -839,7 +849,7 @@
     if (!d || S.role === 'tv') return;
     if (d.k === 'tv') { S.tv = d; S.tvAt = Date.now(); render(); }
     if (d.k === 'pinbad' && S.role === 'remote' && S.sent && Date.now() - S.sent.at < 8000) { S.pinBad = true; S.remPin = ''; store.set('rempin', ''); S.sent = null; app.dataset.h = ''; render(); }
-    if (d.k === 'ack' && S.role === 'remote') { S.ack = { cmd: d.cmd, at: Date.now() }; S.pinBad = false; render(); }
+    if (d.k === 'ack' && S.role === 'remote') { S.ack = { cmd: d.cmd, at: Date.now(), err: d.err || '' }; S.pinBad = false; render(); }
     if (d.k === 'joinbad' && S.role === 'player' && S.me && d.tok === S.me.tok) { S.me = null; store.set('me', null); S.joinErr = 'Ese personaje ya lo eligió otro celular. Elegí otro.'; render(); }
     if (d.k === 'tv' && S.role === 'player' && S.me && d.pl && !d.pl.some(p => p.tok === S.me.tok) && Date.now() - (S.rejoinAt || 0) > 4000) { S.rejoinAt = Date.now(); emitAct({ k: 'join', tok: S.me.tok, name: S.me.name, av: S.me.av || '' }); }
   }
@@ -988,6 +998,7 @@
   const CMD_TXT = { pause: '⏸ Pausa', resume: '▶ Seguir', next: '⏭ Adelantar', prev: '⏮ Atrás', restart: '↺ Repetir', goto: 'Ir a…', reiniciar: '🔄 Reiniciar todo', empezar: '▶ Empezar', sp_play: 'Spotify ▶', sp_pause: 'Spotify ⏸', sp_next: 'Spotify ⏭', sp_list: 'Playlist' };
   function remAviso() {
     const now = Date.now();
+    if (S.ack && S.ack.err && S.sent && S.ack.at >= S.sent.at - 500 && now - S.ack.at < 8000) return `<div class="card bad" style="padding:8px 12px">⚠️ ${esc(S.ack.err)}</div>`;
     if (S.ack && S.sent && S.ack.at >= S.sent.at - 500 && now - S.ack.at < 3500) return `<div class="card" style="border-color:#5c5;color:#9f9;padding:8px 12px">✔ La tele recibió: <b>${CMD_TXT[S.ack.cmd] || esc(S.ack.cmd)}</b></div>`;
     if (S.sent && (!S.ack || S.ack.at < S.sent.at - 500) && now - S.sent.at > 3000 && now - S.sent.at < 12000) return `<div class="card bad" style="padding:8px 12px">⚠️ La tele no respondió a <b>${CMD_TXT[S.sent.cmd] || esc(S.sent.cmd)}</b>. Fijate que la tele esté abierta (sin minimizar) y con internet, y probá de nuevo.</div>`;
     if (S.sent && now - S.sent.at <= 3000 && (!S.ack || S.ack.at < S.sent.at - 500)) return `<div class="card" style="padding:8px 12px">⏳ Enviando ${CMD_TXT[S.sent.cmd] || esc(S.sent.cmd)}…</div>`;
@@ -1003,7 +1014,7 @@
       ${S.pinBad ? '<div class="card bad">El código no coincide. <button class="link" data-act="pin0">Cambiarlo</button></div>' : ''}
       ${remAviso()}
       <div class="card now">${!NET.ok ? '📡 Conectando…' : !tv ? '⏳ Buscando la tele…' : !tv.started ? (tv.auto ? `⏰ El show arranca solo a las <b>${hhmm(tv.auto)}</b> · ${tv.pl.length} jugadores anotados<br><span class="small">Mientras tanto suena la playlist</span>` : `📺 Tele lista · ${tv.pl.length} jugadores anotados<br><span class="small">Tocá ▶ PLAY en la compu</span>`) : tv.final ? (tv.final === 'feliz' ? '🎆 ¡Feliz Año Nuevo!' : '⏳ Cuenta regresiva') : `${tv.paused ? '⏸ En pausa' : '▶ Ahora'}<b>${esc(cur)}</b>${g ? `<span class="small">${g.kind === 'rosco' ? 'Letra ' + esc(g.l) : 'Pregunta'} · ${g.ans.length}/${tv.pl.length} respondieron ${g.rev ? '· ✅ respuesta a la vista' : '· ⏭ muestra la respuesta'}</span>` : ''}`}</div>
-      <div class="rbtns"><button class="btn sec" data-r="prev">⏮</button>${tv && tv.paused ? '<button class="btn gold" data-r="resume">▶</button>' : '<button class="btn gold" data-r="pause">⏸</button>'}<button class="btn sec" data-r="next">⏭</button></div>
+      <div class="rbtns"><button class="btn sec" data-r="prev">⏮</button>${(tv && tv.sp && (!tv.started || tv.cur === 'espera' || tv.final === 'feliz') ? tv.sp.suena === false : tv && tv.paused) ? '<button class="btn gold" data-r="resume">▶</button>' : '<button class="btn gold" data-r="pause">⏸</button>'}<button class="btn sec" data-r="next">⏭</button></div>
       <div class="row"><button class="btn sec" data-r="restart">↺ Repetir este bloque</button>${tv && !tv.started ? '<button class="btn gold" data-r="empezar">▶ Empezar el show</button>' : ''}<button class="btn sec" data-r2="reiniciar">🔄 Reiniciar todo</button></div>
       ${tv && tv.sp ? `<div class="card spbox"><b>🎧 Spotify</b>${tv.sp.tema ? `<div class="small">${tv.sp.suena ? '▶' : '⏸'} ${esc(tv.sp.tema)} — ${esc(tv.sp.de)}</div>` : ''}
         <div class="row" style="margin-top:8px"><button class="btn sec" data-r="sp_list">▶ Playlist</button><button class="btn sec" data-r="sp_play">▶</button><button class="btn sec" data-r="sp_pause">⏸</button><button class="btn sec" data-r="sp_next">⏭</button></div></div>` : ''}
