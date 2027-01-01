@@ -808,6 +808,7 @@
     const enMusica = !S.started || S.pre || S.final === 'feliz' || (S.steps[S.si] && S.steps[S.si].t === 'espera' && !S.cuentaLoc);
     if ((cmd === 'pause' || cmd === 'resume') && enMusica && (spot.ok() || hayLocal())) cmd = cmd === 'pause' ? 'sp_pause' : 'sp_play';
     if (cmd === 'sp_play' || cmd === 'sp_list') { if (spot.ok()) { S.spSonando = true; S.spLista = true; S.spErr = ''; return cmd === 'sp_list' ? spot.playlist().then(() => (S.spErr ? null : {})) : spot.play(); } spSigue(); return; }
+    if (cmd === 'kick') { const t = String(arg || ''); if (S.players[t]) { delete S.players[t]; savePlayers(); NET.sendSt({ k: 'kicked', tok: t }); publish(); } return; }
     if (cmd === 'sp_pause' && S.spEstado) S.spEstado.suena = false;
     if ((cmd === 'sp_play' || cmd === 'sp_list') && S.spEstado) S.spEstado.suena = true;
     if (cmd === 'sp_pause') { const r = spot.ok() ? spot.pause() : null; plA.pause(); S.spSonando = false; return r || undefined; }
@@ -865,7 +866,7 @@
     if (d.k === 'join' && typeof d.tok === 'string' && d.tok.length < 40) {
       const name = String(d.name || '').trim().slice(0, 24); if (!name) return;
       const av = CHARS.some(c => c.id === d.av) ? d.av : '';
-      if (av && Object.entries(S.players).some(([t, o]) => t !== d.tok && o.av === av && o.on && conectado(o.peer))) { NET.sendSt({ k: 'joinbad', tok: d.tok, to: from }); return; }   // personaje ocupado por otro celu conectado
+      if (av && Object.entries(S.players).some(([t, o]) => t !== d.tok && o.av === av && o.on && o.peer !== from && conectado(o.peer))) { NET.sendSt({ k: 'joinbad', tok: d.tok, to: from }); return; }   // personaje ocupado por otro celu conectado
       for (const [t, o] of Object.entries(S.players)) if (t !== d.tok && av && o.av === av) delete S.players[t];   // el mismo personaje desde otro celu: queda el nuevo
       const p = S.players[d.tok] = S.players[d.tok] || { name, pts: 0, rosco: {} };
       p.name = name; p.av = av; p.on = true; p.peer = from; savePlayers(); publish(); render(); return;
@@ -879,6 +880,7 @@
     if (d.k === 'tv') { S.tv = d; S.tvAt = Date.now(); render(); }
     if (d.k === 'pinbad' && S.role === 'remote' && S.sent && Date.now() - S.sent.at < 8000) { S.pinBad = true; S.remPin = ''; store.set('rempin', ''); S.sent = null; app.dataset.h = ''; render(); }
     if (d.k === 'ack' && S.role === 'remote') { S.ack = { cmd: d.cmd, at: Date.now(), err: d.err || '' }; S.pinBad = false; render(); }
+    if (d.k === 'kicked' && S.role === 'player' && S.me && d.tok === S.me.tok) { S.me = null; store.set('me', null); S.joinErr = 'Te sacaron del juego: elegí tu personaje de nuevo.'; app.dataset.h = ''; render(); }
     if (d.k === 'joinbad' && S.role === 'player' && S.me && d.tok === S.me.tok) { S.me = null; store.set('me', null); S.joinErr = 'Ese personaje ya lo eligió otro celular. Elegí otro.'; render(); }
     if (d.k === 'tv' && S.role === 'player' && S.me && d.pl && !d.pl.some(p => p.tok === S.me.tok) && Date.now() - (S.rejoinAt || 0) > 4000) { S.rejoinAt = Date.now(); emitAct({ k: 'join', tok: S.me.tok, name: S.me.name, av: S.me.av || '' }); }
   }
@@ -1024,7 +1026,7 @@
     }
     return `<div class="me">${bar}<div class="card"><div class="modo">👪 Pregunta familiar</div><div class="def">${esc(g.def)}</div></div>${timer}${botones}</div>`;
   }
-  const CMD_TXT = { pause: '⏸ Pausa', resume: '▶ Seguir', next: '⏭ Adelantar', prev: '⏮ Atrás', restart: '↺ Repetir', goto: 'Ir a…', reiniciar: '🔄 Reiniciar todo', empezar: '▶ Empezar', sp_play: 'Spotify ▶', sp_pause: 'Spotify ⏸', sp_next: 'Spotify ⏭', sp_list: 'Playlist' };
+  const CMD_TXT = { pause: '⏸ Pausa', resume: '▶ Seguir', next: '⏭ Adelantar', prev: '⏮ Atrás', restart: '↺ Repetir', goto: 'Ir a…', reiniciar: '🔄 Reiniciar todo', empezar: '▶ Empezar', sp_play: 'Spotify ▶', sp_pause: 'Spotify ⏸', sp_next: 'Spotify ⏭', sp_list: 'Playlist', kick: '✖ Sacar jugador' };
   function remAviso() {
     const now = Date.now();
     if (S.ack && S.ack.err && S.sent && S.ack.at >= S.sent.at - 500 && now - S.ack.at < 8000) return `<div class="card bad" style="padding:8px 12px">⚠️ ${esc(S.ack.err)}</div>`;
@@ -1047,7 +1049,7 @@
       <div class="row"><button class="btn sec" data-r="restart">↺ Repetir este bloque</button>${tv && !tv.started ? '<button class="btn gold" data-r="empezar">▶ Empezar el show</button>' : ''}<button class="btn sec" data-r2="reiniciar">🔄 Reiniciar todo</button></div>
       ${tv && tv.sp ? `<div class="card spbox"><b>🎧 Spotify</b>${tv.sp.tema ? `<div class="small">${tv.sp.suena ? '▶' : '⏸'} ${esc(tv.sp.tema)} — ${esc(tv.sp.de)}</div>` : ''}
         <div class="row" style="margin-top:8px"><button class="btn sec" data-r="sp_list">▶ Playlist</button><button class="btn sec" data-r="sp_play">▶</button><button class="btn sec" data-r="sp_pause">⏸</button><button class="btn sec" data-r="sp_next">⏭</button></div></div>` : ''}
-      ${tv && tv.pl ? `<div class="card"><h2>Ranking</h2><div class="small">${tv.pl.slice().sort((a, b) => b.pts - a.pts).map((p, i) => `${i + 1}. ${esc(p.name)} — <b>${p.pts}</b>`).join('<br>') || 'Sin jugadores todavía'}</div></div>` : ''}
+      ${tv && tv.pl ? `<div class="card"><h2>Ranking</h2><div class="small">${tv.pl.slice().sort((a, b) => b.pts - a.pts).map((p, i) => `<div style="display:flex;align-items:center;gap:8px;margin:3px 0"><span style="flex:1">${i + 1}. ${esc(p.name)} — <b>${p.pts}</b></span><button class="link" data-kick="${esc(p.tok)}" style="color:#f88">${S.kickAsk === p.tok ? '¿Seguro? tocá de nuevo' : '✖ sacar'}</button></div>`).join('') || 'Sin jugadores todavía'}</div></div>` : ''}
       ${tv && tv.steps ? `<div class="card"><h2>Ir a…</h2><div class="rlist">${tv.steps.map((s, i) => `<button data-r="goto" data-i="${i}" class="${i === tv.si ? 'cur' : i < tv.si ? 'done' : ''}">${i + 1}. ${esc(s)}</button>`).join('')}</div></div>` : ''}
       <button class="link" data-act="role0">Cambiar de rol</button></div>`;
   }
@@ -1124,6 +1126,13 @@
 
   app.addEventListener('pointerdown', () => { S.press = Date.now(); });
   app.addEventListener('click', e => {
+    const kb = e.target.closest('[data-kick]');
+    if (kb && S.role === 'remote') {
+      const t = kb.dataset.kick;
+      if (S.kickAsk === t) { S.kickAsk = null; S.sent = { cmd: 'kick', at: Date.now() }; S.press = 0; emitAct({ k: 'remote', pin: S.remPin, cmd: 'kick', arg: t }); }
+      else { S.kickAsk = t; setTimeout(() => { if (S.kickAsk === t) { S.kickAsk = null; app.dataset.h = ''; render(); } }, 4000); }
+      app.dataset.h = ''; render(); return;
+    }
     const b = e.target.closest('button'); if (!b) return;
     const act = b.dataset.act, r = b.dataset.r;
     if (act === 'role') { S.role = b.dataset.v; store.set('role', S.role); netInit(); if (NET.ok) hello(); render(); return; }
