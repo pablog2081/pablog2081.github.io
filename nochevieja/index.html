@@ -277,7 +277,7 @@
   qrimg.src = QR;
 
   // Cada versión nueva de la página arranca limpia: sin jugadores, puntajes ni rosco jugado.
-  const VERSION = '20261231222000';
+  const VERSION = '20261231222500';
   if (store.get('ver', '') !== VERSION) { ['players', 'wheel', 'si', 'me'].forEach(k => { try { localStorage.removeItem(PFX + k); } catch (e) { /* nada */ } }); store.set('ver', VERSION); }
   const S = { role: ROL_URL || store.get('role', null), files: [], M: null, steps: [], si: 0, started: false, paused: false, tok: 0, room: null,
     players: store.get('players', {}), pin: store.get('pin', String(1000 + Math.floor(Math.random() * 9000))), tm: 0, midnight: store.get('midnight', '00:00'), ensayo: false,
@@ -864,6 +864,7 @@
       else NET.sendSt({ k: 'ack', cmd, at: Date.now() });
       publish(); return;
     }
+    if (d.k === 'join' && d.v !== VERSION) { NET.sendSt({ k: 'kicked', tok: d.tok }); return; }   // celular con la página vieja: no se anota
     if (d.k === 'join' && typeof d.tok === 'string' && d.tok.length < 40) {
       const name = String(d.name || '').trim().slice(0, 24); if (!name) return;
       const av = CHARS.some(c => c.id === d.av) ? d.av : '';
@@ -872,7 +873,7 @@
       const p = S.players[d.tok] = S.players[d.tok] || { name, pts: 0, rosco: {} };
       p.name = name; p.av = av; p.on = true; p.peer = from; savePlayers(); publish(); render(); return;
     }
-    if (d.k === 'ans' && !S.players[d.tok] && d.name) { const av = CHARS.some(c => c.id === d.av) ? d.av : ''; S.players[d.tok] = { name: String(d.name).slice(0, 24), av, pts: 0, rosco: {}, on: true, peer: from }; savePlayers(); }
+    if (d.k === 'ans' && !S.players[d.tok] && d.name && d.ver === VERSION) { const av = CHARS.some(c => c.id === d.av) ? d.av : ''; S.players[d.tok] = { name: String(d.name).slice(0, 24), av, pts: 0, rosco: {}, on: true, peer: from }; savePlayers(); }
     if (d.k === 'ans' && S.players[d.tok]) { onAnswer(d.tok, d.v); return; }
     if (d.k === 'hello' || d.k === 'ping') { if (d.k === 'hello') publish(); return; }
   }
@@ -881,12 +882,13 @@
     if (d.k === 'tv') { S.tv = d; S.tvAt = Date.now(); render(); }
     if (d.k === 'pinbad' && S.role === 'remote' && S.sent && Date.now() - S.sent.at < 8000) { S.pinBad = true; S.remPin = ''; store.set('rempin', ''); S.sent = null; app.dataset.h = ''; render(); }
     if (d.k === 'ack' && S.role === 'remote') { S.ack = { cmd: d.cmd, at: Date.now(), err: d.err || '' }; S.pinBad = false; render(); }
+    if (d.k === 'tv' && d.ver && d.ver !== VERSION && S.role !== 'tv' && !S.reloading) { S.reloading = true; store.set('me', null); setTimeout(() => location.reload(), 500); return; }
     if (d.k === 'kicked' && S.role === 'player' && S.me && (d.all || d.tok === S.me.tok)) { S.me = null; store.set('me', null); S.joinErr = 'Te sacaron del juego: elegí tu personaje de nuevo.'; app.dataset.h = ''; render(); }
     if (d.k === 'joinbad' && S.role === 'player' && S.me && d.tok === S.me.tok) { S.me = null; store.set('me', null); S.joinErr = 'Ese personaje ya lo eligió otro celular. Elegí otro.'; render(); }
-    if (d.k === 'tv' && S.role === 'player' && S.me && d.pl && !d.pl.some(p => p.tok === S.me.tok) && Date.now() - (S.rejoinAt || 0) > 4000) { S.rejoinAt = Date.now(); emitAct({ k: 'join', tok: S.me.tok, name: S.me.name, av: S.me.av || '' }); }
+    if (d.k === 'tv' && S.role === 'player' && S.me && d.pl && !d.pl.some(p => p.tok === S.me.tok) && Date.now() - (S.rejoinAt || 0) > 4000) { S.rejoinAt = Date.now(); emitAct({ k: 'join', v: VERSION, tok: S.me.tok, name: S.me.name, av: S.me.av || '' }); }
   }
   function conectado(from) { return BC || Date.now() - (S.lastSeen[from] || 0) < 20000; }
-  function hello() { emitAct({ k: 'hello' }); if (S.role === 'player' && S.me) emitAct({ k: 'join', tok: S.me.tok, name: S.me.name, av: S.me.av || '' }); }
+  function hello() { emitAct({ k: 'hello' }); if (S.role === 'player' && S.me) emitAct({ k: 'join', v: VERSION, tok: S.me.tok, name: S.me.name, av: S.me.av || '' }); }
   function netInit() {
     if (NET.started || !S.role) return; NET.started = true;
     if (BC) {
@@ -958,7 +960,7 @@
       l: G.kind === 'rosco' ? G.item.l : '', modo: G.kind === 'rosco' ? G.item.modo : '', def: G.kind === 'rosco' ? G.item.def : G.item.pregunta,
       opciones: G.opts, r: G.rev ? G.right : '', ans: Object.keys(G.ans), res: G.rev ? G.res : null } : null;
     const pl = Object.entries(S.players).map(([tok, p]) => ({ tok, name: p.name, av: p.av || '', pts: p.pts || 0, rosco: p.rosco || {} }));
-    NET.sendSt({ k: 'tv', sp: spot.ok() ? (S.spEstado || {}) : hayLocal() ? { tema: plList.length ? sinExt(plList[plI % plList.length].name) : '', de: 'playlist local', suena: !plA.paused } : null, started: S.started, auto: S.pre ? S.auto : 0, si: S.si, paused: S.paused, final: S.final || '', tm: S.tm, steps: S.steps.map(s => s.label), cur: st.t || '', g, pl, letters: ROSCO.map(x => x.l) });
+    NET.sendSt({ k: 'tv', sp: spot.ok() ? (S.spEstado || {}) : hayLocal() ? { tema: plList.length ? sinExt(plList[plI % plList.length].name) : '', de: 'playlist local', suena: !plA.paused } : null, ver: VERSION, started: S.started, auto: S.pre ? S.auto : 0, si: S.si, paused: S.paused, final: S.final || '', tm: S.tm, steps: S.steps.map(s => s.label), cur: st.t || '', g, pl, letters: ROSCO.map(x => x.l) });
   }
   setInterval(() => { if (S.role === 'tv') publish(); }, 2500);
   setInterval(async () => { if (S.role === 'tv' && spot.ok()) { S.spEstado = (await spot.estado()) || {}; } }, 5000);
@@ -1143,14 +1145,14 @@
       const name = ch ? ch.nombre : ($('#otro').value || '').trim();
       if (!name) return;
       S.me = { name, av: ch ? ch.id : '', tok: Math.random().toString(36).slice(2, 12) }; store.set('me', S.me); S.joinErr = '';
-      emitAct({ k: 'join', tok: S.me.tok, name, av: S.me.av });
+      emitAct({ k: 'join', v: VERSION, tok: S.me.tok, name, av: S.me.av });
       render(); return;
     }
     if (act === 'salir') { S.me = null; store.set('me', null); render(); return; }
     if (act === 'opt') {
       const tv = tvLive(); if (!tv || !tv.g) return;
       S.myAns[tv.g.id || ((tv.g.l || tv.g.def) + '|' + tv.si)] = b.dataset.v;
-      emitAct({ k: 'ans', tok: S.me.tok, v: b.dataset.v, name: S.me.name, av: S.me.av || '' });
+      emitAct({ k: 'ans', ver: VERSION, tok: S.me.tok, v: b.dataset.v, name: S.me.name, av: S.me.av || '' });
       render(); return;
     }
     if (act === 'pin0') { S.remPin = ''; S.pinBad = false; store.set('rempin', ''); render(); return; }
